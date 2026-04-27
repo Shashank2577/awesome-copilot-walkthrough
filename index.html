@@ -1,0 +1,3309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GitHub Copilot · The Complete Field Guide</title>
+<meta name="description" content="A two-hour tour of GitHub Copilot: surfaces, models, slash commands, chat participants, custom instructions, prompt files, agents, skills, MCP, coding agent, code review, Spec Kit, extensions, and Spark." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,200..900;1,200..900&family=Hubot+Sans:ital,wght@0,200..900;1,200..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['"Mona Sans"', '"Hubot Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          sans: ['"Mona Sans"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        },
+        colors: {
+          // GitHub Primer light
+          canvas:  { DEFAULT: '#FFFFFF', subtle: '#F6F8FA', inset: '#EAEEF2', overlay: '#FFFFFF' },
+          fg:      { DEFAULT: '#1F2328', muted: '#59636E', subtle: '#6E7781', onemphasis: '#FFFFFF' },
+          border:  { DEFAULT: '#D1D9E0', muted: '#D1D9E0', subtle: '#EAEEF2' },
+          accent:  { fg: '#0969DA', emphasis: '#0969DA', muted: '#DDF4FF', subtle: '#F2F8FF' },
+          success: { fg: '#1A7F37', emphasis: '#1F883D', muted: '#DAFBE1', subtle: '#E6FFEC' },
+          attention:{fg: '#9A6700', emphasis: '#BF8700', muted: '#FFF8C5', subtle: '#FFF8C5' },
+          severe:  { fg: '#BC4C00', emphasis: '#BC4C00', muted: '#FFE5D1', subtle: '#FFF1E5' },
+          danger:  { fg: '#D1242F', emphasis: '#CF222E', muted: '#FFEBE9', subtle: '#FFEBE9' },
+          done:    { fg: '#8250DF', emphasis: '#8250DF', muted: '#FBEFFF', subtle: '#FBEFFF' },
+          sponsors:{ fg: '#BF3989', emphasis: '#BF3989', muted: '#FFEFF7', subtle: '#FFEFF7' },
+          // Copilot gradient stops
+          copilot: {
+            pink:   '#FA4184',
+            purple: '#A371F7',
+            blue:   '#3B6CFF',
+            deep:   '#6E40C9',
+            soft:   '#F5ECFF',
+          }
+        },
+        boxShadow: {
+          primer:  '0 1px 3px rgba(31,35,40,0.06), 0 8px 24px rgba(66,74,83,0.1)',
+          primerlg:'0 8px 24px rgba(31,35,40,0.12)',
+          primerxl:'0 20px 60px -20px rgba(130,80,223,0.25)',
+          inner:   'inset 0 -1px 0 rgba(208,215,222,0.5)',
+          code:    '0 1px 0 rgba(31,35,40,0.04), 0 3px 12px rgba(130,80,223,0.08)',
+        },
+        borderRadius: {
+          primer: '12px',
+          pill: '999px',
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --canvas: #FFFFFF;
+    --canvas-subtle: #F6F8FA;
+    --canvas-inset: #EAEEF2;
+    --fg: #1F2328;
+    --fg-muted: #59636E;
+    --fg-subtle: #6E7781;
+    --border: #D1D9E0;
+    --border-subtle: #EAEEF2;
+    --accent: #0969DA;
+    --success: #1F883D;
+    --done: #8250DF;
+    --danger: #CF222E;
+    --pink: #FA4184;
+    --purple: #A371F7;
+    --blue: #3B6CFF;
+  }
+  html, body {
+    background: var(--canvas);
+    color: var(--fg);
+    font-family: 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-feature-settings: "ss01", "ss02";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  body { font-variation-settings: "wdth" 100; }
+
+  .display {
+    font-family: 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    font-variation-settings: "wdth" 100;
+  }
+  .display-wide { font-variation-settings: "wdth" 125; }
+  .display-narrow { font-variation-settings: "wdth" 85; }
+  .hubot { font-family: 'Hubot Sans', 'Mona Sans', sans-serif; letter-spacing: -0.02em; }
+  .mono  { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  /* Copilot signature gradient — pink → purple → blue */
+  .grad-copilot {
+    background: linear-gradient(90deg, #FA4184 0%, #A371F7 42%, #3B6CFF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .grad-copilot-anim {
+    background: linear-gradient(90deg, #FA4184 0%, #A371F7 30%, #3B6CFF 60%, #A371F7 80%, #FA4184 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradshift 9s ease-in-out infinite;
+  }
+  @keyframes gradshift { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+  .grad-copilot-bg {
+    background: linear-gradient(135deg, #FA4184 0%, #A371F7 50%, #3B6CFF 100%);
+  }
+  .grad-border {
+    position: relative;
+    background-clip: padding-box;
+    border: 1px solid transparent;
+  }
+  .grad-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    margin: -1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, #FA4184, #A371F7, #3B6CFF);
+  }
+
+  /* GitHub dotted background — behind hero */
+  .dotgrid {
+    background-image: radial-gradient(rgba(31,35,40,0.12) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .dotgrid-soft {
+    background-image: radial-gradient(rgba(31,35,40,0.06) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* Primer card */
+  .pcard {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .pcard-hover {
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .pcard-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px -20px rgba(130,80,223,0.2), 0 1px 3px rgba(31,35,40,0.08);
+    border-color: #C6A3F7;
+  }
+
+  /* Pills like GitHub state pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    font-variation-settings: "wdth" 100;
+    border: 1px solid transparent;
+  }
+  .pill-default { background: var(--canvas-subtle); color: var(--fg-muted); border-color: var(--border); }
+  .pill-open    { background: #DAFBE1; color: #1A7F37; border-color: rgba(31,136,61,0.3); }
+  .pill-merged  { background: #FBEFFF; color: #8250DF; border-color: rgba(130,80,223,0.3); }
+  .pill-closed  { background: #FFEBE9; color: #CF222E; border-color: rgba(207,34,46,0.3); }
+  .pill-draft   { background: #F6F8FA; color: #59636E; border-color: #D1D9E0; }
+  .pill-copilot { background: linear-gradient(90deg, #FFEBF3, #F3EBFF, #E7EEFF); color: #6E40C9; border-color: rgba(163,115,247,0.35); }
+  .pill-blue    { background: #DDF4FF; color: #0969DA; border-color: rgba(9,105,218,0.25); }
+  .pill-attn    { background: #FFF8C5; color: #9A6700; border-color: rgba(154,103,0,0.25); }
+  .pill-pink    { background: #FFEFF7; color: #BF3989; border-color: rgba(191,57,137,0.25); }
+
+  /* Primer button */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--canvas-subtle);
+    color: var(--fg);
+    font-weight: 600;
+    font-size: 14px;
+    font-variation-settings: "wdth" 100;
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: var(--canvas-inset); }
+  .btn-primary {
+    background: linear-gradient(180deg, #2DA44E, #24863C);
+    color: #fff;
+    border-color: rgba(31,136,61,0.5);
+    box-shadow: 0 1px 0 rgba(31,35,40,0.1);
+  }
+  .btn-primary:hover { background: linear-gradient(180deg, #2C974B, #1F7E37); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--fg-muted); }
+
+  /* Keyboard key */
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--canvas-subtle);
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    box-shadow: 0 1px 0 rgba(31,35,40,0.08);
+  }
+
+  /* Code file viewer (GitHub blob view) */
+  .blob { background: var(--canvas); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .blob-head { background: var(--canvas-subtle); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; padding: 8px 14px; }
+  .blob-body { padding: 12px 0; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.65; }
+  .blob-line { display: grid; grid-template-columns: 52px 1fr; padding: 0 14px; }
+  .blob-ln { color: #818B95; text-align: right; padding-right: 16px; user-select: none; }
+  .blob-code { color: var(--fg); white-space: pre-wrap; }
+
+  /* GitHub diff colors */
+  .diff-add { background: #E6FFEC; color: #116329; }
+  .diff-add::before { content: "+ "; color: #1A7F37; }
+  .diff-del { background: #FFEBE9; color: #82061E; }
+  .diff-del::before { content: "− "; color: #CF222E; }
+  .tok-k { color: #CF222E; }              /* keyword */
+  .tok-s { color: #0A3069; }              /* string */
+  .tok-n { color: #0550AE; }              /* name */
+  .tok-c { color: #59636E; font-style: italic; } /* comment */
+  .tok-y { color: #953800; }              /* yaml key */
+  .tok-p { color: #8250DF; }              /* punct purple */
+  .tok-h { color: #116329; font-weight:700;} /* heading */
+
+  /* Chat bubble */
+  .bubble {
+    border: 1px solid var(--border);
+    background: var(--canvas);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 0 rgba(31,35,40,0.04);
+  }
+  .bubble-copilot {
+    border: 1px solid rgba(163,115,247,0.35);
+    background: linear-gradient(180deg, #FEFBFF, #F7F1FF);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 30px -20px rgba(130,80,223,0.3);
+  }
+
+  /* Terminal — light, GitHub Action-run inspired */
+  .term {
+    background: #0D1117;  /* we still use dark for terminals because that's what terminals are */
+    color: #E6EDF3;
+    border: 1px solid #30363D;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .term-head {
+    background: #161B22;
+    border-bottom: 1px solid #30363D;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .term-dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+  .term-body { padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; }
+
+  .caret::after {
+    content: "▍";
+    color: #A371F7;
+    display: inline-block;
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* VS Code chrome mockup */
+  .vscode {
+    background: #1E1E1E;
+    color: #D4D4D4;
+    border-radius: 10px;
+    border: 1px solid #2D2D2D;
+    overflow: hidden;
+  }
+  .vscode-title {
+    background: #3C3C3C;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    font-family: 'Mona Sans', sans-serif;
+    font-size: 12px;
+    color: #ccc;
+  }
+  .vscode-tabs {
+    background: #252526;
+    display: flex;
+    border-bottom: 1px solid #181818;
+  }
+  .vscode-tab {
+    padding: 6px 14px;
+    background: #2D2D2D;
+    color: #ccc;
+    font-family: 'Mona Sans';
+    font-size: 12px;
+    border-right: 1px solid #181818;
+  }
+  .vscode-tab.active { background: #1E1E1E; color: #fff; }
+  .vscode-body { padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.65; }
+
+  /* Floating mascots */
+  .float1 { animation: float1 9s ease-in-out infinite; }
+  .float2 { animation: float2 11s ease-in-out infinite; }
+  .float3 { animation: float3 13s ease-in-out infinite; }
+  @keyframes float1 { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-12px) rotate(2deg)} }
+  @keyframes float2 { 0%,100%{transform:translateY(0) rotate(3deg)} 50%{transform:translateY(10px) rotate(-2deg)} }
+  @keyframes float3 { 0%,100%{transform:translate(0,0) rotate(0deg)} 50%{transform:translate(6px,-8px) rotate(4deg)} }
+
+  .spin-slow { animation: spin 28s linear infinite; transform-origin: center; }
+  @keyframes spin { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+  .pulsedot {
+    position: relative;
+    width: 8px; height: 8px; border-radius: 999px;
+    background: #1F883D; box-shadow: 0 0 10px #1F883D;
+  }
+  .pulsedot::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 999px;
+    border: 1px solid #1F883D; animation: ping 1.8s ease-out infinite;
+  }
+  @keyframes ping { 0%{transform:scale(0.7);opacity:1} 80%,100%{transform:scale(1.9);opacity:0} }
+
+  /* Top navbar (like github.com) */
+  .ghbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: saturate(1.2) blur(6px);
+  }
+
+  /* Section label */
+  .elabel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Mona Sans', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .elabel::before {
+    content: "";
+    width: 22px; height: 1px;
+    background: linear-gradient(90deg, #FA4184, #A371F7);
+    display: inline-block;
+  }
+
+  /* Scroll-triggered reveal */
+  .reveal { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+  .reveal.on { opacity: 1; transform: translateY(0); }
+
+  /* Tokens used in blob body */
+  a.pretty {
+    color: var(--accent);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(9,105,218,0.25);
+    transition: color .15s, border-color .15s;
+  }
+  a.pretty:hover { color: var(--done); border-color: var(--done); }
+
+  /* Shimmer overlay */
+  .shimmer {
+    position: relative; overflow: hidden; isolation: isolate;
+  }
+  .shimmer::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: conic-gradient(from 180deg at 50% 50%, #FA418420, #A371F720, #3B6CFF20, #FA418420);
+    animation: spin 40s linear infinite;
+    filter: blur(50px);
+  }
+
+  /* GitHub PR box */
+  .pr {
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .pr-head {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    background: #FFFFFF;
+  }
+  .pr-sub {
+    background: var(--canvas-subtle);
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+  .pr-body { padding: 18px 20px; }
+
+  .avatar {
+    width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #FA4184, #A371F7);
+    color: #fff; font-size: 11px; font-weight: 600;
+  }
+  .avatar-copilot {
+    width: 28px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+    background: #fff;
+    border: 2px solid;
+    border-image: linear-gradient(135deg, #FA4184, #A371F7, #3B6CFF) 1;
+  }
+
+  /* Floating mini chat widget */
+  .mini-chat {
+    position: fixed; right: 18px; bottom: 18px; z-index: 60;
+    width: 360px; max-width: calc(100vw - 32px);
+  }
+
+  /* Typing dots */
+  .typing span {
+    display: inline-block; width: 6px; height: 6px; border-radius: 999px;
+    background: #A371F7; margin: 0 1px;
+    animation: bop 1.2s ease-in-out infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.15s; }
+  .typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bop { 0%,100%{transform:translateY(0); opacity: 0.4} 50%{transform:translateY(-3px); opacity: 1} }
+
+  /* Git graph */
+  .gitline {
+    stroke: #D1D9E0;
+    stroke-width: 2;
+    fill: none;
+  }
+  .gitnode {
+    fill: white;
+    stroke: #D1D9E0;
+    stroke-width: 2;
+  }
+  .gitnode-copilot {
+    fill: white;
+    stroke: #A371F7;
+    stroke-width: 2;
+  }
+
+  /* Hero type-on */
+  .typeon {
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 2px solid transparent;
+    animation: typing 3.6s steps(40, end) forwards, caretBlink 1s steps(1) infinite;
+  }
+  @keyframes typing { from{width:0} to{width:100%} }
+  @keyframes caretBlink { 50% { border-color: #A371F7; } }
+
+  /* Tooltip */
+  .tip { position: relative; }
+  .tip::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    background: #1F2328; color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 6px;
+    white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .tip:hover::after { opacity: 1; }
+
+  /* Primer callout boxes */
+  .callout {
+    border-left: 3px solid;
+    background: var(--canvas-subtle);
+    padding: 16px 18px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+  }
+  .callout-tip { border-color: #1F883D; background: #E6FFEC; }
+  .callout-note { border-color: #0969DA; background: #DDF4FF; }
+  .callout-warn { border-color: #BF8700; background: #FFF8C5; }
+  .callout-important { border-color: #8250DF; background: #FBEFFF; }
+
+  hr.rule { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* File tree */
+  .tree { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--fg); }
+  .tree .folder { color: #0969DA; }
+  .tree .agent  { color: #8250DF; }
+  .tree .prompt { color: #1A7F37; }
+  .tree .skill  { color: #BF3989; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react/jsx-dev-runtime": "https://esm.sh/react@18.3.1/jsx-dev-runtime",
+    "react-dom": "https://esm.sh/react-dom@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "framer-motion": "https://esm.sh/framer-motion@11.3.24?external=react,react-dom",
+    "lucide-react": "https://esm.sh/lucide-react@0.445.0?external=react"
+  }
+}
+</script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<script>
+  Babel.registerPreset('react-classic', {
+    presets: [[Babel.availablePresets['react'], { runtime: 'classic' }]]
+  });
+</script>
+
+<script type="text/babel" data-type="module" data-presets="react-classic">
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { createRoot } from "react-dom/client";
+import { motion, AnimatePresence, useScroll, useTransform, useInView, useSpring } from "framer-motion";
+import {
+  Search, Bell, Plus, GitPullRequest, GitBranch, GitCommit, GitMerge, Bug, BookOpen,
+  Play, Check, X, ChevronDown, ChevronRight, ArrowRight, ArrowUpRight, ArrowLeft, Sparkles,
+  Terminal, Code2, Braces, PanelsTopLeft, Orbit, Mountain, SquareTerminal, Globe, Monitor, Bot,
+  MessageSquare, Feather, Wand2, Lightbulb, Zap, Flame, Star, Heart, Package, Puzzle, Plug,
+  ShieldCheck, ShieldAlert, Users, UserRound, Building2, GraduationCap, Compass, Diamond, Palette,
+  Server, Database, Activity, FileText, ScrollText, ListChecks, Hammer, Library, Network,
+  Coins, Timer, AlertTriangle, Info, CheckCircle2, CircleDot, FolderGit2, FileCode2, Workflow,
+  KeySquare, MousePointerClick, Command, Eye, Copy, Link2, Hash, Tag, Clock, Rocket,
+  PlayCircle, BrainCircuit, Cloud, TestTube, Gavel, FileSearch, Filter, AlignLeft, Cog, Keyboard,
+  ChevronsRight, CornerDownRight, Shield, Cpu, Wrench, Layers, Boxes, Lock, LockOpen
+} from "lucide-react";
+
+/* ============================================================
+   SVG MASCOTS & LOGOS (inline)
+   ============================================================ */
+
+const GithubMark = ({ size = 22, className = "" }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className} fill="currentColor">
+    <path d="M12 .5C5.4.5 0 5.9 0 12.5c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.2-.8.1-.8.1-.8 1.3.1 2 1.3 2 1.3 1.2 2 3 1.4 3.7 1.1.1-.9.5-1.4.8-1.8-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.3 1.2 1-.3 2-.4 3-.4s2 .1 3 .4C17.4 4.1 18.4 4.4 18.4 4.4c.7 1.7.2 3 .1 3.3.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.8-1.6 8.2-6.1 8.2-11.4C24 5.9 18.6.5 12 .5z"/>
+  </svg>
+);
+
+const CopilotMark = ({ size = 26, className = "", animated = false }) => (
+  <svg viewBox="0 0 32 32" width={size} height={size} className={className + (animated ? " float1" : "")}>
+    <defs>
+      <linearGradient id="cpgrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#FA4184"/>
+        <stop offset="0.5" stopColor="#A371F7"/>
+        <stop offset="1" stopColor="#3B6CFF"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#cpgrad)" d="M16 2.5c1.9 0 3 .7 3.7 1.7.6.9.8 1.9.9 2.9h.9c3.6 0 6.5 2.9 6.5 6.5v5c0 3.6-2.9 6.5-6.5 6.5h-.5l-.2.5c-.8 1.9-2.6 3-4.8 3s-4-1.1-4.8-3l-.2-.5h-.5c-3.6 0-6.5-2.9-6.5-6.5v-5c0-3.6 2.9-6.5 6.5-6.5h.9c.1-1 .3-2 .9-2.9.7-1 1.8-1.7 3.7-1.7z"/>
+    <ellipse cx="12" cy="15" rx="1.6" ry="2.4" fill="white"/>
+    <ellipse cx="20" cy="15" rx="1.6" ry="2.4" fill="white"/>
+    <ellipse cx="12" cy="15.3" rx="0.8" ry="1.2" fill="#1F2328"/>
+    <ellipse cx="20" cy="15.3" rx="0.8" ry="1.2" fill="#1F2328"/>
+  </svg>
+);
+
+const CopilotBadge = ({ size = 20, className = "" }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className}>
+    <defs>
+      <linearGradient id="cpbadgegrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#FA4184"/>
+        <stop offset="0.5" stopColor="#A371F7"/>
+        <stop offset="1" stopColor="#3B6CFF"/>
+      </linearGradient>
+    </defs>
+    <path fill="url(#cpbadgegrad)" d="M23.9 11.9c0 6.6-5.4 12-12 12S0 18.5 0 11.9 5.4-.1 12-.1 23.9 5.3 23.9 11.9zM12 7.5c-.7-1-2-1.3-3.1-.8-1.2.5-1.9 1.8-1.6 3.1l.4 1.7c.1.4.5.6.9.5s.6-.5.5-.9l-.4-1.7c-.1-.5.2-.9.7-1.1.4-.2.9 0 1.2.4l1 1.6c.2.4.7.5 1.1.2.3-.3.4-.8.1-1.1l-.8-1.9zm3.2 8.4c-.4.1-.7.5-.6.9s.5.7.9.6c1.6-.3 2.7-1.7 2.7-3.3 0-.5-.4-.8-.8-.8s-.8.4-.8.8c-.1.8-.6 1.6-1.4 1.8z"/>
+  </svg>
+);
+
+const VSCodeIcon = ({ size = 18, className = "" }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className}>
+    <path fill="#0098FF" d="M17.1 1.8a1.5 1.5 0 0 0-1.7.3L1.6 14.8a1 1 0 0 0 .1 1.5l1.5 1.3a1 1 0 0 0 1.2 0l16.3-12.3c.5-.4 1.3-.1 1.3.6v12c0 .7-.8 1-1.3.6L4.5 6.3a1 1 0 0 0-1.2 0l-1.5 1.3a1 1 0 0 0 0 1.5l13.6 12.6a1.5 1.5 0 0 0 1.7.3l4.5-2.2c.5-.2.9-.8.9-1.3V4a1.5 1.5 0 0 0-.9-1.4l-4.5-2.2z"/>
+  </svg>
+);
+
+const JetBrainsIcon = ({ size = 18, className = "" }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} className={className}>
+    <rect width="24" height="24" rx="3" fill="#000"/>
+    <path fill="url(#jbg)" d="M4 20l10-2v-4l-10 2z"/>
+    <defs>
+      <linearGradient id="jbg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#FE315D"/>
+        <stop offset="1" stopColor="#F97A12"/>
+      </linearGradient>
+    </defs>
+    <rect x="5" y="5" width="3" height="3" fill="#fff"/>
+  </svg>
+);
+
+/* ============================================================
+   DATA
+   ============================================================ */
+
+const NAV = [
+  ["what","What"], ["ecosystem","Surfaces"], ["plans","Plans"], ["models","Models"],
+  ["modes","Chat modes"], ["loop","Agent loop"], ["commands","Slash cmds"], ["participants","Participants"],
+  ["variables","Variables"], ["instructions","Instructions"], ["prompts","Prompt files"],
+  ["agents","Custom agents"], ["skills","Skills"], ["mcp","MCP"], ["cli","Copilot CLI"],
+  ["cloudagent","Cloud agent"], ["review","Code review"], ["autofix","Autofix"],
+  ["speckit","Spec Kit"], ["extensions","Extensions"], ["spark","Spark"],
+  ["awesome","awesome-copilot"], ["enterprise","Enterprise"],
+  ["whatsnew","What's new"], ["roles","By role"], ["case","Case study"], ["resources","Resources"],
+];
+
+const SURFACES = [
+  { key: "vscode", name: "VS Code", tagline: "The flagship home",
+    Icon: VSCodeIcon,
+    blurb: "Inline completions, chat sidebar, agent mode, inline edits, Copilot CLI integration, and every customization Copilot offers — all first-class.",
+    quickCmd: "ext install GitHub.copilot",
+    stars: "most complete",
+    url: "https://code.visualstudio.com/docs/copilot/overview" },
+  { key: "vs", name: "Visual Studio", tagline: ".NET & C++ home",
+    Icon: () => <PanelsTopLeft size={16} className="text-done-emphasis" />,
+    blurb: "Full chat, agent mode, and code review in VS 2022+. Best for C#, C++, F#, and enterprise .NET stacks with MSBuild and Azure DevOps tight integration.",
+    quickCmd: "Tools → GitHub Copilot",
+    stars: "windows native",
+    url: "https://learn.microsoft.com/en-us/visualstudio/ide/copilot-chat-context" },
+  { key: "jb", name: "JetBrains IDEs",  tagline: "IntelliJ · PyCharm · GoLand",
+    Icon: JetBrainsIcon,
+    blurb: "Same chat + agent mode across the entire JetBrains family. Agent mode GA on JetBrains shipped March 2026 after a long Java/Python wait.",
+    quickCmd: "Plugins → GitHub Copilot",
+    stars: "java first-class",
+    url: "https://plugins.jetbrains.com/plugin/17718-github-copilot" },
+  { key: "xcode", name: "Xcode",  tagline: "iOS + macOS native",
+    Icon: () => <Orbit size={16} className="text-accent-emphasis" />,
+    blurb: "Apple's own Xcode ships with Copilot chat, inline completions, and MCP support. Swift stacks get first-class agentic workflows too.",
+    quickCmd: "Xcode 16+ settings",
+    stars: "swift native",
+    url: "https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-in-xcode" },
+  { key: "eclipse", name: "Eclipse",  tagline: "Enterprise Java",
+    Icon: () => <Mountain size={16} className="text-severe-emphasis" />,
+    blurb: "Copilot chat and completions in Eclipse, with remote MCP via OAuth. Great fit for older Java EE / Spring codebases.",
+    quickCmd: "Eclipse Marketplace",
+    stars: "legacy friendly",
+    url: "https://github.com/features/copilot/editors" },
+  { key: "neovim", name: "Neovim",  tagline: "Minimal & keyboard-first",
+    Icon: () => <SquareTerminal size={16} className="text-success-emphasis" />,
+    blurb: "copilot.vim + CopilotChat.nvim. Agent mode now ships via a dedicated nvim plugin. Perfect for vim-pilled devs.",
+    quickCmd: ":PackerInstall copilot.vim",
+    stars: "terminal native",
+    url: "https://github.com/github/copilot.vim" },
+  { key: "cli", name: "Copilot CLI",   tagline: "Terminal-native agent",
+    Icon: () => <Terminal size={16} className="text-fg" />,
+    blurb: "Full agent loop inside your shell. `copilot` reads the repo, edits files, runs commands, and delegates to MCP — no editor required.",
+    quickCmd: "npm i -g @github/copilot",
+    stars: "shell first",
+    url: "https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started" },
+  { key: "web", name: "github.com Chat",   tagline: "Chat on the repo",
+    Icon: GithubMark,
+    blurb: "The Copilot button on every github.com page. Knows the repo, issues, PRs, actions runs, wiki. Great for drive-by questions without pulling code local.",
+    quickCmd: "github.com → Copilot",
+    stars: "no install",
+    url: "https://docs.github.com/en/copilot/how-tos/chat-with-copilot/chat-on-github" },
+  { key: "mobile", name: "GitHub Mobile",   tagline: "Triage on the go",
+    Icon: () => <Monitor size={16} className="text-fg" />,
+    blurb: "Ask Copilot questions about issues and PRs from iOS/Android. Ideal for answering 'did that merge land?' from a coffee shop.",
+    quickCmd: "App Store / Play",
+    stars: "thumb scale",
+    url: "https://docs.github.com/en/copilot/using-github-copilot/using-github-copilot-on-github-mobile" },
+  { key: "cloudagent", name: "Cloud Agent",   tagline: "Issue → PR, async",
+    Icon: () => <CopilotBadge size={18} />,
+    blurb: "Assign an issue to @copilot and a fresh cloud VM takes it on — writes code, runs tests, opens a PR, responds to review comments.",
+    quickCmd: "Assign @copilot on any issue",
+    stars: "fully async",
+    url: "https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent" },
+  { key: "spark", name: "GitHub Spark",   tagline: "Natural-language apps",
+    Icon: () => <Sparkles size={16} className="text-done-emphasis" />,
+    blurb: "Describe an app, get a working React+TS full-stack with auth, storage, AI features, deployed to Azure Container Apps. Pro+/Enterprise preview.",
+    quickCmd: "github.com/spark",
+    stars: "idea → deploy",
+    url: "https://github.com/features/spark" },
+  { key: "actions", name: "Copilot in Actions",   tagline: "Workflows & logs",
+    Icon: () => <Workflow size={16} className="text-severe-emphasis" />,
+    blurb: "Ask Copilot to explain failing CI jobs, propose workflow YAML fixes, and summarize Actions runs without leaving GitHub.com.",
+    quickCmd: "Failing run → Explain",
+    stars: "ci whisperer",
+    url: "https://docs.github.com/en/copilot" },
+];
+
+const PLANS = [
+  { name: "Free", price: "$0", unit: "forever", tone: "pill-default",
+    who: "Evaluating. Open-source. Students.",
+    limits: "2,000 completions / mo · 50 chat requests",
+    highlights: ["Chat in IDE + GitHub.com","Limited premium requests","GPT-5 mini + Haiku 4.5","No agent mode"],
+    bestFor: "Trying Copilot before you commit." },
+  { name: "Pro", price: "$10", unit: "per user / mo", tone: "pill-copilot", popular: true,
+    who: "Individual devs. Freelancers. Side projects.",
+    limits: "Unlimited completions · 300 premium requests",
+    highlights: ["Agent mode in VS Code / JB / VS","Custom instructions & prompt files","MCP support","All frontier models"],
+    bestFor: "Anyone paying out of pocket." },
+  { name: "Pro+", price: "$39", unit: "per user / mo", tone: "pill-copilot",
+    who: "Power users. Full-time AI-assisted builders.",
+    limits: "1,500 premium requests · GitHub Spark access",
+    highlights: ["Everything in Pro","5× Pro's premium budget","GitHub Spark preview","Priority models (Opus 4.7)"],
+    bestFor: "When Pro runs out mid-month." },
+  { name: "Business", price: "$19", unit: "per user / mo", tone: "pill-open",
+    who: "Startups & mid-market teams.",
+    limits: "Same as Pro + org policies",
+    highlights: ["Content exclusions","IP indemnity","Org audit log","Cloud agent org-wide","SSO / SAML"],
+    bestFor: "Any org ≥ 5 developers." },
+  { name: "Enterprise", price: "$39", unit: "per user / mo (+ GHEC $21)", tone: "pill-attn",
+    who: "Large orgs on GitHub Enterprise Cloud.",
+    limits: "Unlimited premium w/ fair use + knowledge bases",
+    highlights: ["Knowledge bases","Enterprise custom models","Audit log streaming","PR summaries + agentic review","Chat grounded in docs"],
+    bestFor: "Fortune 500s. Regulated industries." },
+];
+
+const MODELS = [
+  { key: "gpt54", name: "GPT-5.4", house: "OpenAI", mult: "1×", strengths: "Default daily driver. Balanced speed + quality.", when: "Completions, chat, most edits." },
+  { key: "gpt54m", name: "GPT-5.4 mini", house: "OpenAI", mult: "0×", strengths: "Unmetered. Fast completions.", when: "High-volume completions. Batch edits." },
+  { key: "gpt53c", name: "GPT-5.3-Codex", house: "OpenAI", mult: "1×", strengths: "Optimized for code. Lower hallucination on diffs.", when: "Multi-file edits. Refactors." },
+  { key: "gpt5mini", name: "GPT-5 mini", house: "OpenAI", mult: "0.33×", strengths: "Cheap reasoning. Good for planning.", when: "Long plans. Cost-sensitive." },
+  { key: "opus47", name: "Claude Opus 4.7", house: "Anthropic", mult: "7.5× (promo)", strengths: "Top-tier reasoning. Strong agents.", when: "Complex refactors. Tough bugs." },
+  { key: "opus46", name: "Claude Opus 4.6", house: "Anthropic", mult: "10×", strengths: "Flagship Anthropic reasoning.", when: "Architecture. Security review." },
+  { key: "opus45", name: "Claude Opus 4.5", house: "Anthropic", mult: "10×", strengths: "Long-context champion.", when: "Whole-repo analysis." },
+  { key: "sonnet46", name: "Claude Sonnet 4.6", house: "Anthropic", mult: "1×", strengths: "Best all-rounder agent.", when: "Agent mode. Daily coding." },
+  { key: "sonnet45", name: "Claude Sonnet 4.5", house: "Anthropic", mult: "1×", strengths: "Reliable agent. Slightly cheaper.", when: "Long agent sessions." },
+  { key: "sonnet4", name: "Claude Sonnet 4", house: "Anthropic", mult: "1×", strengths: "Older but still great.", when: "Budget-conscious agent runs." },
+  { key: "haiku45", name: "Claude Haiku 4.5", house: "Anthropic", mult: "0.33×", strengths: "Ultra-fast. Cheap.", when: "Edits, small answers, classification." },
+  { key: "gem31p", name: "Gemini 3.1 Pro", house: "Google", mult: "1×", strengths: "Huge context. Multimodal.", when: "Large docs. Screenshots in chat." },
+  { key: "gem3f", name: "Gemini 3 Flash", house: "Google", mult: "0.33×", strengths: "Very fast. Multimodal.", when: "Quick image + text questions." },
+  { key: "gem25p", name: "Gemini 2.5 Pro", house: "Google", mult: "1×", strengths: "Legacy Gemini, stable.", when: "If team standardized on it." },
+];
+
+const SLASH = [
+  { cmd: "/help", what: "List every available slash command in the current surface.", where: "All" },
+  { cmd: "/explain", what: "Explain selected code or a file in plain English.", where: "All IDEs" },
+  { cmd: "/fix", what: "Propose a fix for a compiler error, failing test, or highlighted bug.", where: "All IDEs" },
+  { cmd: "/tests", what: "Generate unit tests for the current file or selection.", where: "All IDEs" },
+  { cmd: "/doc", what: "Generate docstrings / JSDoc / XML docs for the selection.", where: "All IDEs" },
+  { cmd: "/new", what: "Scaffold a new project or file from a description.", where: "VS Code · VS" },
+  { cmd: "/newNotebook", what: "Create a new Jupyter notebook with cells seeded from prompt.", where: "VS Code" },
+  { cmd: "/terminal", what: "Answer a question about terminal output / propose a shell command.", where: "VS Code · VS" },
+  { cmd: "/workspace", what: "Ask a question that spans the whole workspace. RAG over the repo.", where: "VS Code · VS" },
+  { cmd: "/fixTestFailure", what: "Given a failing test, propose a patch that makes it pass.", where: "VS Code" },
+  { cmd: "/optimize", what: "Refactor for performance or clarity.", where: "All IDEs" },
+  { cmd: "/review", what: "Ask Copilot to review the current diff and list issues.", where: "VS Code · VS" },
+  { cmd: "/clear", what: "Clear the current chat thread.", where: "All" },
+  { cmd: "/save", what: "Export the current conversation to a markdown file.", where: "VS Code" },
+  { cmd: "/model", what: "List or switch the active model.", where: "CLI · VS Code" },
+  { cmd: "/cwd", what: "Show or change the CLI's working directory.", where: "CLI" },
+  { cmd: "/add-dir", what: "Give Copilot CLI read access to an additional directory.", where: "CLI" },
+  { cmd: "/mcp", what: "List enabled MCP servers and their tools.", where: "CLI · VS Code" },
+  { cmd: "/session", what: "Save/resume a session state.", where: "CLI" },
+  { cmd: "/feedback", what: "Send a report to GitHub about Copilot behaviour.", where: "All" },
+];
+
+const PARTICIPANTS = [
+  { name: "@workspace", who: "The entire open repo.", role: "RAG-enhanced repo expert. Finds files by semantic search.", example: "@workspace where do we validate webhook signatures?", tone: "pill-blue" },
+  { name: "@vscode", who: "VS Code itself.", role: "Knows editor commands, settings, and keybindings.", example: "@vscode how do I split the terminal?", tone: "pill-blue" },
+  { name: "@terminal", who: "Your shell.", role: "Explains terminal output, proposes commands, fixes last error.", example: "@terminal why did the last command fail?", tone: "pill-blue" },
+  { name: "@github", who: "GitHub itself.", role: "Answers about issues, PRs, actions, releases for the current repo.", example: "@github list the last 5 PRs touching /api", tone: "pill-open" },
+  { name: "@azure", who: "Azure (extension).", role: "Azure resources, deploy commands, ARM queries.", example: "@azure deploy the staging slot of webapp-prod", tone: "pill-copilot" },
+  { name: "@docker", who: "Docker (extension).", role: "Dockerfiles, compose, and image help.", example: "@docker write a minimal Dockerfile for this Go binary", tone: "pill-copilot" },
+  { name: "@perplexity", who: "Perplexity (extension).", role: "Live web search grounded answers.", example: "@perplexity what changed in React 19.2?", tone: "pill-copilot" },
+  { name: "@sentry", who: "Sentry (extension).", role: "Surface recent exceptions tied to current code.", example: "@sentry any spikes in this service since yesterday?", tone: "pill-closed" },
+  { name: "@stripe", who: "Stripe (extension).", role: "Pricing / checkout integration patterns.", example: "@stripe example for one-off paid add-on on a subscription", tone: "pill-copilot" },
+  { name: "@mongodb", who: "MongoDB (extension).", role: "Query building, schema suggestions, Atlas ops.", example: "@mongodb aggregate orders by cohort for last 90d", tone: "pill-open" },
+];
+
+const VARIABLES = [
+  { tag: "#file", role: "Reference a specific file by name.", sample: "#file:server/auth.ts add CSRF protection" },
+  { tag: "#selection", role: "The currently selected code.", sample: "Explain #selection in plain English" },
+  { tag: "#codebase", role: "Tell Copilot to reason over the whole repo.", sample: "Where is rate limiting applied? #codebase" },
+  { tag: "#editor", role: "What's in the active editor tab.", sample: "Make #editor strict null-safe" },
+  { tag: "#terminalSelection", role: "Highlighted lines of terminal output.", sample: "What is this stack trace? #terminalSelection" },
+  { tag: "#terminalLastCommand", role: "Last command run in the integrated terminal.", sample: "Why did #terminalLastCommand fail?" },
+  { tag: "#changes", role: "The uncommitted / staged git diff.", sample: "Write a conventional commit msg for #changes" },
+  { tag: "#fetch", role: "Fetch a URL and include it as context.", sample: "Summarise #fetch:https://.../spec.pdf" },
+  { tag: "#symbol", role: "A specific symbol / function.", sample: "How is #symbol:renderInvoice called?" },
+  { tag: "#repo", role: "Metadata about the git repo itself.", sample: "#repo what's the default branch and license?" },
+  { tag: "#problem", role: "Currently reported problem in Problems panel.", sample: "Fix #problem" },
+  { tag: "#image", role: "Attach a screenshot from the clipboard.", sample: "Match this Figma #image in Tailwind" },
+];
+
+const INSTRUCTIONS_FILES = [
+  { path: ".github/copilot-instructions.md", scope: "Whole repo · one file.", when: "Stack, conventions, do/don't. Applies to every chat.", Icon: FileCode2 },
+  { path: ".github/instructions/*.instructions.md", scope: "Glob-scoped by front-matter.", when: "Per-language or per-area rules (e.g. backend.instructions.md)", Icon: Filter },
+  { path: ".github/prompts/*.prompt.md", scope: "Invoked by a /slash command.", when: "Reusable task prompts (e.g. /new-endpoint).", Icon: Command },
+  { path: ".github/agents/*.agent.md", scope: "A named persona.", when: "Different modes (e.g. sre.agent.md, security.agent.md).", Icon: UserRound },
+  { path: ".github/skills/<name>/SKILL.md", scope: "Bundled capability.", when: "Multi-file skills with scripts/resources.", Icon: Hammer },
+  { path: "VS Code settings.json", scope: "Per-user, per-workspace.", when: "github.copilot.chat.codeGeneration.instructions[]", Icon: Cog },
+];
+
+const AGENTS_EXAMPLES = [
+  { name: "sre.agent.md", purpose: "Treat reliability as first-class. Asks about error budgets and rollout plans before shipping.", snippet: "You are an SRE. Always ask about SLIs/SLOs, rollback plan, and blast radius before proposing changes." },
+  { name: "security.agent.md", purpose: "Threat-models diffs, flags unsafe patterns, links to CWEs.", snippet: "Review each proposed change through an OWASP ASVS lens. Refuse to output secrets." },
+  { name: "pm.agent.md", purpose: "PM hat: writes user stories, acceptance criteria, and non-functional requirements.", snippet: "Translate the user's requirement into INVEST stories with Given/When/Then." },
+  { name: "frontend.agent.md", purpose: "React + Tailwind idioms. Accessibility by default.", snippet: "Always author accessible React. Use semantic HTML. Test with @testing-library/react." },
+  { name: "dotnet.agent.md", purpose: "C# / .NET 8 conventions. Clean Architecture + DDD.", snippet: "Place constants per dotnet-constants SKILL. Prefer records. Nullable enabled." },
+  { name: "dbre.agent.md", purpose: "Database changes through migrations, never ad-hoc.", snippet: "Every schema change is a numbered migration, reversible, with seed data if needed." },
+];
+
+const SKILLS_EXAMPLES = [
+  { name: "spec-writer", does: "Turns a single-sentence feature ask into a full spec in the repo style." },
+  { name: "release-notes", does: "Given a tag range, drafts a CHANGELOG section in our format." },
+  { name: "migrations", does: "Scaffolds forward + down SQL migrations with safety checks." },
+  { name: "a11y-audit", does: "Runs axe-core CLI over a page and fixes flagged violations." },
+  { name: "perf-profile", does: "Runs lighthouse/clinic.js and proposes top 3 wins." },
+  { name: "oncall-triage", does: "Given a PagerDuty incident, pulls logs and proposes a runbook step." },
+];
+
+const MCP_EXAMPLES = [
+  { name: "GitHub MCP", who: "Built-in. No config.", does: "Issues, PRs, code search, files, actions, releases.", url: "https://github.com/github/github-mcp-server" },
+  { name: "Playwright MCP", who: "Default in cloud agent.", does: "Browser automation. Navigation, click, assertions, screenshots.", url: "https://github.com/microsoft/playwright-mcp" },
+  { name: "Sentry MCP", who: "Official.", does: "Query recent errors, assign issues to users, resolve.", url: "https://github.com/getsentry/sentry-mcp" },
+  { name: "Notion MCP", who: "Notion-hosted remote.", does: "Read/write pages, query DBs for spec + roadmap lookups.", url: "https://developers.notion.com/docs/mcp" },
+  { name: "Linear MCP", who: "Official remote.", does: "List issues, create, comment, move states.", url: "https://linear.app/changelog/2025-05-01-mcp" },
+  { name: "Figma MCP", who: "Figma-hosted.", does: "Fetch frames as structured JSON for design-to-code.", url: "https://www.figma.com/developers/mcp" },
+  { name: "Postgres MCP", who: "Community.", does: "Safe read-only queries against a dev database.", url: "https://github.com/modelcontextprotocol/servers/tree/main/src/postgres" },
+  { name: "Perplexity MCP", who: "Community.", does: "Web-grounded answers, returned as structured sources.", url: "https://github.com/modelcontextprotocol/servers" },
+];
+
+const CLI_COMMANDS = [
+  { cmd: "copilot", what: "Launch an interactive agent REPL in $PWD." },
+  { cmd: "copilot --help", what: "Show every flag and subcommand." },
+  { cmd: 'copilot -p "<prompt>"', what: "One-shot. Run a prompt non-interactively and exit." },
+  { cmd: "copilot login", what: "Authenticate with your GitHub account." },
+  { cmd: "copilot logout", what: "Clear local auth tokens." },
+  { cmd: "copilot version", what: "Print version info." },
+  { cmd: "/model", what: "List models. `/model claude-sonnet-4.6` switches." },
+  { cmd: "/cwd", what: "Show the working directory the agent is scoped to." },
+  { cmd: "/cd <path>", what: "Change the working directory." },
+  { cmd: "/add-dir <path>", what: "Add a second directory to the agent's reach." },
+  { cmd: "/mcp", what: "List enabled MCP servers and their tools." },
+  { cmd: "/session save <name>", what: "Persist the conversation to resume later." },
+  { cmd: "/session load <name>", what: "Resume a saved session." },
+  { cmd: "/clear", what: "Reset chat state without exiting." },
+  { cmd: "/feedback", what: "Open a feedback form for this session." },
+];
+
+const SPECKIT_STEPS = [
+  { cmd: "/specify", stage: "WHAT & WHY", doing: "Describe the feature in user terms. Spec Kit writes docs/001-feature/spec.md.", out: "spec.md with user stories, acceptance criteria, open questions." },
+  { cmd: "/plan", stage: "HOW", doing: "Provide tech constraints (framework, DB, auth). Produces plan.md with architecture, data model, API surface.", out: "plan.md + diagrams + risk log." },
+  { cmd: "/tasks", stage: "BREAKDOWN", doing: "Split plan into numbered tasks with dependencies.", out: "tasks.md with checkable items, each with acceptance." },
+  { cmd: "/speckit.implement", stage: "BUILD", doing: "Execute tasks in order. Agent writes code, runs tests, commits per task.", out: "PR with commits mapped to tasks." },
+  { cmd: "/speckit.analyze", stage: "AUDIT", doing: "Re-read current code + spec + plan, surface drift and TODOs.", out: "analysis.md highlighting gaps." },
+  { cmd: "/speckit.constitution", stage: "GUARDRAILS", doing: "Project-wide principles Spec Kit carries into every task.", out: "constitution.md (e.g. 'no raw SQL', 'AX required', 'no any')." },
+];
+
+const EXTENSIONS = [
+  { name: "Docker", cat: "DevOps", does: "Dockerfiles, compose, scout scans inline in chat.", installs: "10k+" },
+  { name: "Perplexity", cat: "Search", does: "Live, cited web answers inside chat.", installs: "8k+" },
+  { name: "Sentry", cat: "Observability", does: "Pull recent errors, assign, resolve without leaving IDE.", installs: "5k+" },
+  { name: "Stripe", cat: "Payments", does: "Pricing, checkout, subscription code patterns with correct APIs.", installs: "4k+" },
+  { name: "MongoDB", cat: "Database", does: "Atlas queries, aggregation pipelines, schema suggestions.", installs: "4k+" },
+  { name: "LaunchDarkly", cat: "Feature flags", does: "Create flags, toggle envs, roll out percentages.", installs: "2k+" },
+  { name: "Pinecone", cat: "Vectors", does: "Index mgmt, query, hybrid search patterns.", installs: "2k+" },
+  { name: "DataStax", cat: "Database", does: "Astra DB queries and data modelling.", installs: "1k+" },
+  { name: "Mermaid Chart", cat: "Diagrams", does: "Turn chat descriptions into diagrams, sync to docs.", installs: "3k+" },
+  { name: "ReadMe", cat: "Docs", does: "Generate and publish API docs to readme.com sites.", installs: "1k+" },
+  { name: "Octopus Deploy", cat: "CD", does: "Deployments, runbooks, env promotions from chat.", installs: "1k+" },
+  { name: "Pangea", cat: "Security", does: "Secret scans, embargoed-person checks, policy enforcement.", installs: "1k+" },
+];
+
+const WHATSNEW = [
+  { date: "Apr 23, 2026", tag: "MODELS",  title: "GPT-5.5 available in Copilot", body: "OpenAI's new frontier lands in Copilot same-day. 400K context, better multi-step reasoning." },
+  { date: "Apr 20, 2026", tag: "PLANS",   title: "Individual plans: Essential + Pro+", body: "Singular Individual plan split into Essential and Pro+. Pro+ = 5× Pro usage. Opus 4.7 moves to Pro+ only." },
+  { date: "Apr 20, 2026", tag: "UX",      title: "Usage visible in VS Code + CLI", body: "Live premium-request counter in the status bar and CLI header, plus a contribution-graph /usage view." },
+  { date: "Apr 2026",     tag: "CLI",     title: "Copilot CLI — named sessions + faster rendering", body: "Named resumable sessions, cleaner MCP OAuth, tuned LSP timeouts, ~75% faster timeline + text rendering." },
+  { date: "Apr 2026",     tag: "BILLING", title: "Individual plans paused for new sign-ups", body: "New Pro/Pro+/Student sign-ups paused Apr 20. Existing users unaffected. Token-based billing coming." },
+  { date: "Apr 2026", tag: "MODELS", title: "Opus 4.7 at 7.5× multiplier (promo)", body: "Anthropic's Opus 4.7 available in Copilot through April 30, 2026 at a temporary 7.5× rate." },
+  { date: "Mar 2026", tag: "AGENT", title: "Agent mode GA on JetBrains + Visual Studio", body: "Agentic workflows finally land on IntelliJ, PyCharm, Rider, GoLand, and Visual Studio 2022." },
+  { date: "Mar 2026", tag: "REVIEW", title: "Agentic code review", body: "Copilot code review gathers full-project context before commenting, and can hand fixes directly to the cloud agent to open a PR." },
+  { date: "Feb 2026", tag: "SEARCH", title: "Semantic code search", body: "Describe behaviour, not filenames. Copilot finds auth code when you ask about 'login bug' even if files don't say 'login'." },
+  { date: "Feb 2026", tag: "PLATFORM", title: "MCP on every surface", body: "MCP now works in IDEs, CLI, and cloud agent uniformly — single config story." },
+  { date: "Jan 2026", tag: "CLI", title: "Copilot CLI: agents, context, new installers", body: "Better context mgmt, --allow-all-tools, /cwd and /add-dir for multi-root, standalone installers beyond npm." },
+  { date: "Jan 2026", tag: "SPARK", title: "Spark full-stack templates", body: "Spark now generates React + TS full-stack with Azure Container Apps deploy from a single prompt." },
+  { date: "Dec 2025", tag: "CUSTOM", title: ".agent.md personas", body: "Custom agents (vs static instructions) let you ship named personas — sre, security, pm." },
+  { date: "Dec 2025", tag: "PRS", title: "Coding agent on tagged issues", body: "Just @copilot on an issue. The agent opens a draft PR, drives it through review, merges on approval." },
+  { date: "Nov 2025", tag: "EDU", title: "Student free tier still rich", body: "Free plan for verified students retains Haiku 4.5, Gemini 3.1 Pro, GPT-5.3-Codex." },
+  { date: "Nov 2025", tag: "EDITORS", title: "Xcode + Eclipse parity push", body: "Xcode gains MCP. Eclipse gains agent mode preview." },
+  { date: "Oct 2025", tag: "EXT", title: "awesome-copilot site launches", body: "Community hub for instructions, prompts, agents, skills, MCPs, hooks — with full-text search and filters." },
+  { date: "Oct 2025", tag: "SPEC", title: "Spec Kit v1.0", body: "/specify → /plan → /tasks → /speckit.implement becomes stable. Agent-agnostic." },
+  { date: "Oct 2025", tag: "AUTOFIX", title: "Autofix multi-language", body: "Copilot Autofix expands CodeQL languages, now covers ~90% of GitHub's public code." },
+];
+
+const ROLES = [
+  { name: "Frontend engineer", Icon: Palette,
+    daily: ["Agent mode in VS Code with @workspace", "frontend.agent.md persona for React/Tailwind", "Figma MCP for design-to-code", "Playwright MCP to validate visually"],
+    power: "Describe a Figma frame → get a working component with tests." },
+  { name: "Backend engineer", Icon: Server,
+    daily: ["Copilot CLI for long refactors", "Postgres MCP for safe read-only DB", "Spec Kit for feature design", "Autofix on PRs"],
+    power: "Ship an endpoint from spec → PR without leaving the terminal." },
+  { name: "DevOps / SRE", Icon: Activity,
+    daily: ["@terminal for CI / kubectl", "@github to inspect Actions logs", "Octopus Deploy extension", "sre.agent.md with SLO guardrails"],
+    power: "Failing CI run → explained, patched, redeployed in one thread." },
+  { name: "Security engineer", Icon: ShieldAlert,
+    daily: ["Autofix for CodeQL results", "security.agent.md persona", "Pangea extension for policy checks", "Agent PR review for diffs"],
+    power: "Threat-model PRs at merge time, not in a weekly review." },
+  { name: "Data / ML", Icon: BrainCircuit,
+    daily: ["/newNotebook for scratch analysis", "Gemini 3.1 Pro for multimodal data", "MongoDB + Pinecone extensions", "Jupyter agent mode"],
+    power: "From a parquet snapshot to a dashboard in one session." },
+  { name: "Engineering manager", Icon: Users,
+    daily: ["@github for PR throughput snapshots", "Spec Kit reviews before kickoff", "Copilot mobile for triage", "Weekly awesome-copilot curation"],
+    power: "Land design intent consistently across five squads." },
+  { name: "Product manager", Icon: Compass,
+    daily: ["pm.agent.md persona on spec drafts", "Spec Kit /specify to turn an idea into a doc", "Perplexity extension for competitive scans", "github.com chat on repos"],
+    power: "Ship a PRD with acceptance criteria matched to real code." },
+  { name: "Designer / DX", Icon: Diamond,
+    daily: ["Figma MCP", "Spark to prototype full apps", "Mermaid extension for flows", "Custom prompt files for component docs"],
+    power: "Working prototype in the PR, not a Figma link." },
+];
+
+const KEYBINDS = [
+  { k: "Ctrl/⌘ + I", does: "Open inline chat on the active selection." },
+  { k: "Ctrl/⌘ + Alt + I", does: "Open the main Copilot chat sidebar." },
+  { k: "Ctrl/⌘ + Shift + I", does: "Invoke agent mode." },
+  { k: "Tab", does: "Accept full inline suggestion." },
+  { k: "Esc", does: "Dismiss inline suggestion." },
+  { k: "Alt + ]", does: "Next inline suggestion." },
+  { k: "Alt + [", does: "Previous inline suggestion." },
+  { k: "Ctrl/⌘ + →", does: "Accept the next word of a suggestion." },
+  { k: "Ctrl + Enter", does: "Open the suggestions pane." },
+  { k: "Ctrl/⌘ + /", does: "Trigger Copilot quick chat." },
+];
+
+const ICONS_BY_HOUSE = {
+  OpenAI:   () => <CircleDot size={14} className="text-fg-muted" />,
+  Anthropic:() => <Flame size={14} className="text-severe-emphasis" />,
+  Google:   () => <Sparkles size={14} className="text-accent-emphasis" />,
+};
+
+/* ============================================================
+   PRIMITIVES
+   ============================================================ */
+
+function SectionHeader({ num, eyebrow, title, sub, right }) {
+  return (
+    <div className="flex items-end justify-between gap-6 flex-wrap mb-10">
+      <div className="max-w-3xl">
+        <div className="elabel mb-5">§ {num} · {eyebrow}</div>
+        <h2 className="display display-wide text-4xl md:text-6xl leading-[0.95] text-fg">{title}</h2>
+        {sub && <p className="text-fg-muted mt-4 max-w-2xl text-lg leading-relaxed">{sub}</p>}
+      </div>
+      {right}
+    </div>
+  );
+}
+
+function Pill({ children, tone = "pill-default", className = "" }) {
+  return <span className={`pill ${tone} ${className}`}>{children}</span>;
+}
+
+function Divider({ label }) {
+  return (
+    <div className="flex items-center gap-4 my-16 mx-auto w-[min(1200px,92vw)]">
+      <div className="h-px flex-1 bg-border" />
+      {label && <span className="elabel">{label}</span>}
+      <div className="h-px flex-1 bg-border" />
+    </div>
+  );
+}
+
+/* ---- Terminal ---- */
+function Term({ title = "~/repo", children, shell = "zsh" }) {
+  return (
+    <div className="term">
+      <div className="term-head">
+        <span className="term-dot" style={{ background: "#FF5F57" }} />
+        <span className="term-dot" style={{ background: "#FEBC2E" }} />
+        <span className="term-dot" style={{ background: "#28C840" }} />
+        <span className="mono text-[11px] text-[#8B949E] ml-2 truncate">{title}</span>
+        <span className="ml-auto mono text-[10px] text-[#6E7681]">{shell}</span>
+      </div>
+      <pre className="term-body">{children}</pre>
+    </div>
+  );
+}
+
+/* ---- Blob view (GitHub file viewer) ---- */
+function Blob({ title = "file.md", icon = <FileCode2 size={14} className="text-fg-muted" />, lines = [] }) {
+  return (
+    <div className="blob">
+      <div className="blob-head">
+        {icon}
+        <span className="mono text-[12.5px] text-fg">{title}</span>
+        <div className="ml-auto flex items-center gap-2">
+          <button className="tip" data-tip="Raw"><Eye size={13} className="text-fg-muted" /></button>
+          <button className="tip" data-tip="Copy"><Copy size={13} className="text-fg-muted" /></button>
+        </div>
+      </div>
+      <div className="blob-body">
+        {lines.map((l, i) => (
+          <div className="blob-line" key={i}>
+            <span className="blob-ln">{i + 1}</span>
+            <span className="blob-code" dangerouslySetInnerHTML={{ __html: l || "&nbsp;" }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---- Copilot chat bubble ---- */
+function CopilotChat({ question, thinking = false, answer = null }) {
+  return (
+    <div className="space-y-3">
+      {question && (
+        <div className="flex items-start gap-3">
+          <div className="avatar shrink-0">EC</div>
+          <div className="bubble flex-1">
+            <div className="text-sm text-fg">{question}</div>
+          </div>
+        </div>
+      )}
+      <div className="flex items-start gap-3">
+        <div className="shrink-0"><CopilotMark size={28} className="shadow" /></div>
+        <div className="bubble-copilot flex-1">
+          {thinking ? (
+            <div className="flex items-center gap-3 text-sm text-fg-muted">
+              <span>Copilot is thinking</span>
+              <span className="typing"><span/><span/><span/></span>
+            </div>
+          ) : (
+            <div className="text-sm text-fg leading-relaxed">{answer}</div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---- Page-wide reveal hook ---- */
+function useReveal() {
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
+
+/* ============================================================
+   FLOATING MINI CHAT WIDGET
+   ============================================================ */
+function MiniChat({ activeId }) {
+  const [open, setOpen] = useState(true);
+  const hintFor = {
+    what: "Copilot is the umbrella — you meet it as completions, chat, and now autonomous agents.",
+    ecosystem: "Twelve surfaces, one account. Same slash, same instructions, different chrome.",
+    plans: "Free, Pro, Pro+, Business, Enterprise. Premium-request budgets are the new quota.",
+    models: "One subscription, 14 frontier models. Switch via /model mid-thread.",
+    modes: "Ask = read-only. Edit = surgical in-file. Agent = multi-step, tool-calling.",
+    loop: "Read → plan → edit → run tests → iterate. Every agent call is this loop.",
+    commands: "Slash commands are scripted shortcuts. /explain, /fix, /tests, /review — every day.",
+    participants: "@mentions narrow context. @workspace, @github, @terminal — know them.",
+    variables: "# tags inject context. #file, #codebase, #changes, #selection — compose them.",
+    instructions: "copilot-instructions.md is your one-page charter for the whole repo.",
+    prompts: "Prompt files are reusable recipes — triggered via a /slash you defined.",
+    agents: ".agent.md turns Copilot into your SRE, PM, or security reviewer.",
+    skills: "Skills are multi-file capabilities — more than prompts, less than apps.",
+    mcp: "MCP is Copilot's USB-C for tools. GitHub, Sentry, Playwright — plug and play.",
+    cli: "`copilot` in your shell is agent mode minus the IDE. Ideal for long refactors.",
+    cloudagent: "Tag @copilot on an issue. A VM writes the code, runs tests, opens a PR.",
+    review: "Agent review reads the whole project, not just the diff — then hands fixes to @copilot.",
+    autofix: "CodeQL finds it. Copilot proposes a patch. You click merge. That's the deal.",
+    speckit: "Spec-driven dev: /specify → /plan → /tasks → /speckit.implement.",
+    extensions: "Third-party chat participants — Docker, Stripe, Sentry, LaunchDarkly, and more.",
+    spark: "Describe an app. Spark deploys a full-stack React+TS app to Azure. That simple.",
+    awesome: "awesome-copilot is the community hub — instructions, prompts, agents, skills, MCPs.",
+    enterprise: "Knowledge bases, SSO, policy — Copilot that fits regulated shops.",
+    whatsnew: "Copilot ships weekly. This section tracks the last six months.",
+    roles: "What does Copilot look like if you're a PM? A security eng? A DBA? Answer below.",
+    case: "One feature, start to ship, entirely via the agent — a real-world transcript.",
+    resources: "Where to go next. Docs, videos, communities, repos.",
+  };
+  const hint = hintFor[activeId] || hintFor.what;
+  return (
+    <div className="mini-chat">
+      <div className="pcard shadow-primerxl overflow-hidden">
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
+          <CopilotMark size={18} />
+          <div className="text-[12.5px] font-semibold text-fg">Copilot</div>
+          <span className="pulsedot ml-1" />
+          <button className="ml-auto text-fg-muted hover:text-fg" onClick={() => setOpen(v => !v)}>
+            <ChevronDown size={14} className={"transition-transform " + (open ? "" : "rotate-180")} />
+          </button>
+        </div>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2 }}
+            >
+              <div className="p-3 text-[12.5px] leading-relaxed text-fg bg-canvas-subtle">
+                <div className="text-fg-subtle text-[11px] uppercase tracking-wider mb-1">Jump hint</div>
+                {hint}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   GITHUB.COM-STYLE NAV
+   ============================================================ */
+function Nav({ activeId }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="ghbar sticky top-0 z-40">
+      <div className="max-w-[1260px] mx-auto flex items-center gap-4 px-5 py-2.5">
+        <div className="flex items-center gap-3">
+          <GithubMark size={28} className="text-fg" />
+          <span className="hubot text-[15px] font-semibold">GitHub Copilot</span>
+          <span className="text-fg-subtle text-[13px] hidden md:inline">/ field guide</span>
+        </div>
+        <div className="hidden lg:flex items-center gap-1 ml-4 overflow-x-auto max-w-[780px]">
+          {NAV.slice(0, 9).map(([id, label]) => (
+            <a key={id} href={"#" + id}
+               className={"text-[12.5px] px-2.5 py-1 rounded-md whitespace-nowrap transition-all " +
+                 (activeId === id ? "bg-canvas-subtle text-fg font-semibold" : "text-fg-muted hover:text-fg hover:bg-canvas-subtle")}>
+              {label}
+            </a>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-canvas-subtle text-[12.5px] text-fg-subtle">
+            <Search size={13} /> Search …
+            <span className="kbd ml-2">⌘K</span>
+          </div>
+          <button className="btn"><Bell size={14} /></button>
+          <button className="btn-primary btn">Get Copilot</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+function Hero() {
+  const [line, setLine] = useState(0);
+  const lines = [
+    { who: "me", text: "fix the flaky test in tests/billing/webhook.spec.ts" },
+    { who: "cop", text: "Reading webhook.spec.ts and src/webhooks/stripe.ts. The flake is in the timestamp tolerance check — test uses Date.now(), handler uses a fixed clock fixture. Proposing a patch that aligns both on the fixture clock." },
+    { who: "me", text: "yes, also add a test for the idempotency key path." },
+    { who: "cop", text: "Patched. Added 2 tests (duplicate event + signature mismatch). All 42 tests pass. Opening a draft PR." },
+  ];
+  useEffect(() => {
+    const t = setInterval(() => setLine(l => (l + 1) % (lines.length + 1)), 2600);
+    return () => clearInterval(t);
+  }, []);
+  const heroRef = useRef(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const blob1Y = useTransform(scrollYProgress, [0, 1], [0, -120]);
+  const blob2Y = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  const mascot1Y = useTransform(scrollYProgress, [0, 1], [0, -80]);
+  const mascot2Y = useTransform(scrollYProgress, [0, 1], [0, 40]);
+  const mascot3Y = useTransform(scrollYProgress, [0, 1], [0, -50]);
+  const mascotRot = useTransform(scrollYProgress, [0, 1], [0, 18]);
+  return (
+    <section ref={heroRef} className="relative overflow-hidden">
+      <div className="absolute inset-0 dotgrid-soft opacity-80" />
+      <motion.div style={{ y: blob1Y }} className="absolute -top-24 -left-24 w-[520px] h-[520px] rounded-full grad-copilot-bg opacity-20 blur-3xl" />
+      <motion.div style={{ y: blob2Y }} className="absolute top-40 -right-24 w-[420px] h-[420px] rounded-full grad-copilot-bg opacity-15 blur-3xl" />
+
+      {/* Floating mascots with parallax + continuous float */}
+      <motion.div style={{ y: mascot1Y, rotate: mascotRot }} className="absolute top-28 left-[6%] hidden md:block"><CopilotMark size={46} animated /></motion.div>
+      <motion.div style={{ y: mascot2Y }} className="absolute bottom-20 right-[8%] hidden md:block"><div className="float2"><CopilotMark size={38} /></div></motion.div>
+      <motion.div style={{ y: mascot3Y }} className="absolute top-60 right-[22%] hidden xl:block"><div className="float3"><Sparkles size={22} className="text-copilot-purple" /></div></motion.div>
+
+      <div className="relative max-w-[1260px] mx-auto px-5 pt-20 pb-28">
+        <div className="grid lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7">
+            <div className="flex items-center gap-2 mb-6">
+              <span className="pill pill-copilot"><Sparkles size={12} /> Copilot · Spring 2026</span>
+              <span className="pill pill-open"><CircleDot size={10} /> live</span>
+              <span className="pill pill-default">14 models</span>
+            </div>
+            <h1 className="display text-[76px] leading-[0.95] tracking-tight text-fg">
+              The <span className="grad-copilot-anim">GitHub Copilot</span><br />
+              field guide.
+            </h1>
+            <p className="mt-6 text-[19px] text-fg-muted max-w-[640px] leading-relaxed">
+              Copilot grew from autocomplete into a family of surfaces, chat modes, agents, and a whole ecosystem around it.
+              This is a two-hour tour — from the first tab-accept to assigning <span className="mono text-copilot-deep">@copilot</span> on an issue and getting a PR back.
+            </p>
+            <div className="mt-8 flex items-center gap-3 flex-wrap">
+              <a href="#what" className="btn-primary btn"><Sparkles size={14} /> Get GitHub Copilot</a>
+              <a href="#ecosystem" className="btn"><ArrowRight size={14} /> Start reading</a>
+              <div className="flex items-center gap-2 text-fg-muted text-[13px] ml-2">
+                <Clock size={13} /> ~2 hour read · 27 sections
+              </div>
+            </div>
+
+            <div className="mt-10 grid grid-cols-3 gap-4 max-w-[560px]">
+              {[
+                { n: "14", l: "frontier models" },
+                { n: "12", l: "IDEs & surfaces" },
+                { n: "27", l: "sections ahead" },
+              ].map((s, i) => (
+                <div key={i} className="pcard p-4">
+                  <div className="display text-3xl grad-copilot">{s.n}</div>
+                  <div className="text-[12px] text-fg-muted uppercase tracking-wider mt-1">{s.l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Live chat demo */}
+          <div className="lg:col-span-5">
+            <div className="pcard shadow-primerxl overflow-hidden">
+              <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-canvas-subtle">
+                <CopilotMark size={20} />
+                <div className="text-[13px] font-semibold">Copilot · agent mode</div>
+                <span className="ml-auto flex items-center gap-1.5 text-[11px] text-fg-muted">
+                  <span className="pulsedot" /> sonnet-4.6
+                </span>
+              </div>
+              <div className="p-4 space-y-3 min-h-[320px] bg-gradient-to-b from-white to-[#FBF9FF]">
+                {lines.slice(0, line).map((m, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-start gap-2"
+                  >
+                    {m.who === "me" ? (
+                      <>
+                        <div className="avatar shrink-0">EC</div>
+                        <div className="bubble flex-1 text-[13px]">{m.text}</div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="shrink-0"><CopilotMark size={24} /></div>
+                        <div className="bubble-copilot flex-1 text-[13px] leading-relaxed">{m.text}</div>
+                      </>
+                    )}
+                  </motion.div>
+                ))}
+                {line === lines.length && (
+                  <div className="flex items-center gap-2 text-[12px] text-fg-muted pt-2 border-t border-border mt-2">
+                    <GitPullRequest size={13} className="text-copilot-deep" /> opened PR #482 · <span className="pill pill-draft"><CircleDot size={10} /> draft</span>
+                  </div>
+                )}
+              </div>
+              <div className="px-4 py-2.5 border-t border-border bg-canvas-subtle flex items-center gap-2">
+                <input
+                  className="flex-1 bg-transparent text-[13px] placeholder:text-fg-subtle outline-none"
+                  placeholder="Ask Copilot to …"
+                />
+                <span className="kbd">⌘ ↵</span>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center gap-2 text-[12px] text-fg-muted justify-end">
+              <MessageSquare size={12} /> typical agent turn · ~15s on Sonnet 4.6
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   1. WHAT IS COPILOT
+   ============================================================ */
+function WhatSection() {
+  const pillars = [
+    { Icon: Feather, title: "Completions", body: "The original superpower. Ghost-text as you type, grounded in the open files and repo context.", tone: "pill-blue" },
+    { Icon: MessageSquare, title: "Chat", body: "A sidebar / inline panel. You ask, Copilot answers — with your code as context.", tone: "pill-copilot" },
+    { Icon: Bot, title: "Agent", body: "Autonomous. Edits multi-file, runs tests, delegates to tools, iterates until done.", tone: "pill-open" },
+    { Icon: Workflow, title: "Platform", body: "MCP, skills, agents, extensions. Copilot is now a bus, not just a feature.", tone: "pill-attn" },
+  ];
+  return (
+    <section id="what" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="01" eyebrow="What Copilot actually is" title="Four shapes, one assistant."
+          sub="People say 'Copilot' and mean different things. All four are real, all four are shipping — and they share your subscription, your instructions, and your models." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+          {pillars.map((p, i) => (
+            <div key={i} className="pcard pcard-hover p-6 reveal">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-9 h-9 rounded-md bg-canvas-subtle border border-border flex items-center justify-center">
+                  <p.Icon size={18} className="text-copilot-deep" />
+                </div>
+                <Pill tone={p.tone}>layer {i + 1}</Pill>
+              </div>
+              <div className="display text-xl text-fg mb-2">{p.title}</div>
+              <div className="text-[13.5px] text-fg-muted leading-relaxed">{p.body}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-6 mt-10">
+          <div className="lg:col-span-2">
+            <Blob title="in-your-editor.md" icon={<BookOpen size={14} className="text-fg-muted" />} lines={[
+              '<span class="tok-h"># What you feel, day one</span>',
+              '',
+              '<span class="tok-c">// You type half a line.</span>',
+              '<span class="tok-k">function</span> <span class="tok-n">sendInvoice</span>(<span class="tok-n">customer</span>) {',
+              '<span class="tok-c">  // Copilot completes the body in grey italics. Tab accepts.</span>',
+              '}',
+              '',
+              '<span class="tok-c">// You highlight the function and press Ctrl+I.</span>',
+              '<span class="tok-c">// An inline chat opens asking "what next?"</span>',
+              '',
+              '<span class="tok-c">// You press Ctrl+Shift+I to flip to <span class="tok-p">agent mode</span>.</span>',
+              '<span class="tok-c">// Now you say "add a dry-run option and tests" —</span>',
+              '<span class="tok-c">// it edits 4 files, runs vitest, iterates until green.</span>',
+            ]} />
+          </div>
+          <div className="space-y-3">
+            <div className="callout callout-tip">
+              <div className="flex items-start gap-2">
+                <Sparkles size={15} className="text-success-emphasis mt-0.5" />
+                <div>
+                  <div className="font-semibold text-[13px] mb-1">The mental model</div>
+                  <div className="text-[12.5px] text-fg">Think of Copilot as <b>one subscription</b> over <b>many surfaces</b>. Each surface lets you choose which of the four shapes to use for the current job.</div>
+                </div>
+              </div>
+            </div>
+            <div className="callout callout-note">
+              <div className="flex items-start gap-2">
+                <Info size={15} className="text-accent-emphasis mt-0.5" />
+                <div>
+                  <div className="font-semibold text-[13px] mb-1">The shift, 2024 → 2026</div>
+                  <div className="text-[12.5px] text-fg">Completions → chat → agent → cloud agent. Every layer persists; nothing is replaced. You still accept tab-completions.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   2. ECOSYSTEM · SURFACES
+   ============================================================ */
+function EcosystemSection() {
+  const [active, setActive] = useState(SURFACES[0].key);
+  const current = SURFACES.find(s => s.key === active);
+  const CurrentIcon = current.Icon;
+  return (
+    <section id="ecosystem" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="02" eyebrow="Where Copilot lives" title="Twelve surfaces, one account."
+          sub="Your IDE. Your shell. github.com. Your phone. Even a cloud VM that opens PRs while you sleep. Pick the surface that fits the moment." />
+
+        <div className="mt-10 grid lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 space-y-1.5 max-h-[460px] overflow-y-auto pr-2">
+            {SURFACES.map((s) => {
+              const Icon = s.Icon;
+              return (
+                <button
+                  key={s.key}
+                  onClick={() => setActive(s.key)}
+                  className={"w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-md border transition-all " +
+                    (active === s.key
+                      ? "bg-canvas-subtle border-copilot-purple shadow-code"
+                      : "border-transparent hover:bg-canvas-subtle hover:border-border")}
+                >
+                  <div className="w-8 h-8 rounded-md bg-white border border-border flex items-center justify-center shrink-0">
+                    <Icon />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[13.5px] font-semibold text-fg">{s.name}</div>
+                    <div className="text-[12px] text-fg-muted truncate">{s.tagline}</div>
+                  </div>
+                  <Pill tone="pill-default">{s.stars}</Pill>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="lg:col-span-7">
+            <div className="pcard p-6 shadow-primer">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 rounded-lg bg-canvas-subtle border border-border flex items-center justify-center">
+                  <CurrentIcon />
+                </div>
+                <div>
+                  <div className="display text-2xl text-fg">{current.name}</div>
+                  <div className="text-[13px] text-fg-muted">{current.tagline}</div>
+                </div>
+                <span className="ml-auto pill pill-copilot"><Sparkles size={11} /> {current.stars}</span>
+              </div>
+              <p className="text-[14.5px] text-fg leading-relaxed">{current.blurb}</p>
+              <div className="mt-4 mono text-[12.5px] px-3 py-2 rounded-md bg-canvas-subtle border border-border text-copilot-deep">
+                {current.quickCmd}
+              </div>
+              <div className="mt-4 flex items-center gap-3 text-[12.5px]">
+                <a className="pretty" href={current.url} target="_blank" rel="noreferrer">Docs / plugin <ArrowUpRight size={11} className="inline" /></a>
+                <span className="text-fg-subtle">·</span>
+                <span className="text-fg-muted">{SURFACES.indexOf(current) + 1} / {SURFACES.length}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   3. PLANS
+   ============================================================ */
+function PlansSection() {
+  return (
+    <section id="plans" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="03" eyebrow="Pricing in 2026" title="Five plans, one token budget."
+          sub="Unlimited completions are the floor; 'premium requests' are the new currency. Pro is the default, Pro+ is the power-user tier, Business/Enterprise layer policy and IP protection." />
+
+        <div className="mt-4 callout callout-warn max-w-3xl">
+          <div className="flex items-start gap-2">
+            <AlertTriangle size={15} className="text-attention-emphasis mt-0.5" />
+            <div className="text-[13px] text-fg">
+              <b>Heads-up (Apr 20, 2026):</b> new Pro / Pro+ / Student sign-ups are temporarily paused while GitHub migrates to token-based billing. Existing subscriptions are unaffected.
+            </div>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-4 mt-8">
+          {PLANS.map((p, i) => (
+            <div key={i} className={"pcard p-5 reveal relative " + (p.popular ? "shadow-primerxl border-copilot-purple" : "pcard-hover")}>
+              {p.popular && (
+                <div className="absolute -top-2.5 left-5 pill pill-copilot"><Sparkles size={11} /> most popular</div>
+              )}
+              <div className="flex items-center justify-between mb-3">
+                <div className="display text-xl text-fg">{p.name}</div>
+                <Pill tone={p.tone}>{i === 0 ? "free" : "paid"}</Pill>
+              </div>
+              <div className="flex items-baseline gap-1 mb-1">
+                <div className="display text-4xl text-fg grad-copilot">{p.price}</div>
+                <div className="text-[11px] text-fg-muted">{p.unit}</div>
+              </div>
+              <div className="text-[12.5px] text-fg-muted mb-3 h-9">{p.who}</div>
+              <div className="text-[12px] text-fg font-semibold mb-2 pb-2 border-b border-border-subtle">{p.limits}</div>
+              <ul className="space-y-1.5 mt-2">
+                {p.highlights.map((h, j) => (
+                  <li key={j} className="flex items-start gap-2 text-[12.5px] text-fg">
+                    <Check size={12} className="text-success-emphasis mt-1 shrink-0" /> {h}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 pt-3 border-t border-border-subtle text-[11.5px] text-fg-muted italic">
+                {p.bestFor}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   4. MODELS
+   ============================================================ */
+function ModelsSection() {
+  const [house, setHouse] = useState("All");
+  const houses = ["All", "OpenAI", "Anthropic", "Google"];
+  const rows = house === "All" ? MODELS : MODELS.filter(m => m.house === house);
+  return (
+    <section id="models" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="04" eyebrow="Model zoo" title="14 models, one switcher."
+          sub="Copilot ships with the top models from OpenAI, Anthropic, and Google, metered by a 'premium request multiplier'. Mix and match — one subscription, four houses."
+          right={
+            <div className="flex items-center gap-2">
+              {houses.map(h => (
+                <button key={h} onClick={() => setHouse(h)}
+                  className={"pill " + (house === h ? "pill-copilot" : "pill-default")}>
+                  {h}
+                </button>
+              ))}
+            </div>
+          }
+        />
+        <div className="pcard mt-8 overflow-hidden">
+          <div className="grid grid-cols-12 px-5 py-2.5 bg-canvas-subtle border-b border-border text-[11px] uppercase tracking-wider text-fg-muted font-semibold">
+            <div className="col-span-3">Model</div>
+            <div className="col-span-2">House</div>
+            <div className="col-span-2">Multiplier</div>
+            <div className="col-span-5">Best at · when to use</div>
+          </div>
+          {rows.map((m, i) => {
+            const HouseIcon = ICONS_BY_HOUSE[m.house];
+            return (
+              <div key={m.key} className={"grid grid-cols-12 px-5 py-3 items-center text-[13px] " + (i % 2 === 0 ? "bg-white" : "bg-canvas-subtle/40")}>
+                <div className="col-span-3 flex items-center gap-2">
+                  <CopilotMark size={14} />
+                  <span className="font-semibold">{m.name}</span>
+                </div>
+                <div className="col-span-2 flex items-center gap-2 text-fg-muted"><HouseIcon />{m.house}</div>
+                <div className="col-span-2"><Pill tone="pill-default">{m.mult}</Pill></div>
+                <div className="col-span-5 text-fg-muted">
+                  <span className="text-fg">{m.strengths}</span> · {m.when}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-4 text-[12px] text-fg-muted flex items-center gap-2">
+          <Info size={12} /> Multipliers change often. 0× models are unmetered; everything else counts against your monthly premium-request budget.
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   5. CHAT MODES
+   ============================================================ */
+function ChatModesSection() {
+  const modes = [
+    { title: "Ask", Icon: MessageSquare, tone: "pill-blue", body: "Read-only. Never edits. Best for exploration, explanation, and 'where is…?' questions.",
+      example: "Where do we validate webhook signatures?" },
+    { title: "Edit", Icon: Feather, tone: "pill-copilot", body: "Surgical. Edits the files you pick, shows a diff, you apply. Best for single-file changes and targeted refactors.",
+      example: "In this file, switch the loop to Array.prototype.reduce." },
+    { title: "Agent", Icon: Bot, tone: "pill-open", body: "Autonomous. Edits multiple files, runs tools, iterates until done. Best for features, migrations, test fixes.",
+      example: "Add a CSV export button that uses the same auth guard as PDF export." },
+  ];
+  return (
+    <section id="modes" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="05" eyebrow="Chat · three modes" title="Ask, Edit, Agent — in increasing blast radius."
+          sub="Every IDE chat panel has a dropdown at the top-left. Pick the mode that fits the task; Copilot's answer shape and its permissions change with it." />
+
+        <div className="grid md:grid-cols-3 gap-5 mt-10">
+          {modes.map((m, i) => (
+            <div key={i} className="pcard p-5 space-y-3">
+              <div className="flex items-center gap-2">
+                <m.Icon size={18} className="text-copilot-deep" />
+                <div className="display text-xl">{m.title}</div>
+                <span className={"ml-auto pill " + m.tone}>mode</span>
+              </div>
+              <div className="text-[13px] text-fg-muted leading-relaxed">{m.body}</div>
+              <CopilotChat
+                question={m.example}
+                answer={<span className="text-fg-muted text-[12px]">(runs in {m.title.toLowerCase()} mode)</span>}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   6. AGENT LOOP
+   ============================================================ */
+function AgentLoopSection() {
+  const steps = [
+    { t: "Read", d: "Scans the repo, picks relevant files, opens a terminal." },
+    { t: "Plan", d: "Writes a short plan in its context (sometimes visible)." },
+    { t: "Edit", d: "Makes multi-file edits; you see diffs in the sidebar." },
+    { t: "Run", d: "Calls tools — tests, builds, MCP servers, git." },
+    { t: "Observe", d: "Reads tool output, including failures." },
+    { t: "Iterate", d: "Fixes or asks. Loops until goal met or budget hit." },
+  ];
+  return (
+    <section id="loop" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="06" eyebrow="Under the hood" title="Read → plan → edit → run → observe → iterate."
+          sub="Every agent mode invocation runs this loop until the goal is met, the tests pass, or a budget (time, tokens, turns) stops it." />
+
+        <div className="grid lg:grid-cols-12 gap-6 mt-10 items-center">
+          <div className="lg:col-span-7">
+            <svg viewBox="0 0 480 360" className="w-full">
+              <defs>
+                <linearGradient id="loopgrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#FA4184" />
+                  <stop offset="0.5" stopColor="#A371F7" />
+                  <stop offset="1" stopColor="#3B6CFF" />
+                </linearGradient>
+              </defs>
+              <circle cx="240" cy="180" r="140" fill="none" stroke="url(#loopgrad)" strokeWidth="2" strokeDasharray="4 6" />
+              {steps.map((s, i) => {
+                const angle = (i / steps.length) * Math.PI * 2 - Math.PI / 2;
+                const cx = 240 + Math.cos(angle) * 140;
+                const cy = 180 + Math.sin(angle) * 140;
+                return (
+                  <g key={i}>
+                    <circle cx={cx} cy={cy} r="26" className="gitnode-copilot" />
+                    <text x={cx} y={cy + 4} textAnchor="middle" fontSize="12" fontWeight="600" fill="#1F2328" fontFamily="Mona Sans">{s.t}</text>
+                  </g>
+                );
+              })}
+              <g transform="translate(240 180)">
+                <circle r="44" fill="url(#cpgrad)" opacity="0.12" />
+                <g transform="translate(-18 -18)"><CopilotMark size={36} /></g>
+              </g>
+            </svg>
+          </div>
+          <div className="lg:col-span-5 space-y-3">
+            {steps.map((s, i) => (
+              <div key={i} className="flex items-start gap-3 pcard p-3.5">
+                <div className="w-7 h-7 rounded-full grad-copilot-bg text-white text-[12px] font-bold flex items-center justify-center shrink-0">{i + 1}</div>
+                <div className="flex-1">
+                  <div className="font-semibold text-[13.5px]">{s.t}</div>
+                  <div className="text-[12.5px] text-fg-muted leading-relaxed">{s.d}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   7. SLASH COMMANDS
+   ============================================================ */
+function SlashCommandsSection() {
+  const [q, setQ] = useState("");
+  const rows = SLASH.filter(s => (s.cmd + " " + s.what).toLowerCase().includes(q.toLowerCase()));
+  return (
+    <section id="commands" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="07" eyebrow="Slash commands" title="Twenty shortcuts you'll type daily."
+          sub="Slash commands are scripted chat messages — same shape across IDEs. Type '/' in any Copilot chat to see the full menu."
+          right={
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-border bg-white text-[12.5px] w-[220px]">
+              <Search size={13} className="text-fg-muted" />
+              <input
+                className="flex-1 bg-transparent outline-none"
+                placeholder="Filter commands…"
+                value={q}
+                onChange={e => setQ(e.target.value)}
+              />
+            </div>
+          }
+        />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-8">
+          {rows.map((s, i) => (
+            <div key={i} className="pcard pcard-hover p-4 reveal">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="mono text-[13px] font-bold text-copilot-deep">{s.cmd}</span>
+                <span className="ml-auto pill pill-default text-[10.5px]">{s.where}</span>
+              </div>
+              <div className="text-[12.5px] text-fg-muted leading-relaxed">{s.what}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   8. CHAT PARTICIPANTS
+   ============================================================ */
+function ParticipantsSection() {
+  return (
+    <section id="participants" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="08" eyebrow="Chat participants" title="@mentions narrow the beam."
+          sub="A participant is a specialist Copilot can call. Builtin ones (@workspace, @vscode, @github) plus extension-contributed ones give the right context to the right expert." />
+
+        <div className="grid md:grid-cols-2 gap-4 mt-10">
+          {PARTICIPANTS.map((p, i) => (
+            <div key={i} className="pcard p-4 pcard-hover reveal">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="mono text-[14px] font-semibold text-copilot-deep">{p.name}</span>
+                <span className={"ml-auto pill " + p.tone}>{p.who}</span>
+              </div>
+              <div className="text-[13px] text-fg mb-3">{p.role}</div>
+              <div className="bubble-copilot text-[12.5px] mono text-fg">{p.example}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   9. VARIABLES / # TAGS
+   ============================================================ */
+function VariablesSection() {
+  return (
+    <section id="variables" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="09" eyebrow="Context variables" title="Use # to inject context, precisely."
+          sub="Where participants narrow who Copilot asks, # tags control what gets pasted into context. You can stack them — '#file:api.ts refactor to use #selection.'" />
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-10">
+          {VARIABLES.map((v, i) => (
+            <div key={i} className="pcard p-4 pcard-hover reveal">
+              <div className="flex items-center gap-2 mb-2">
+                <Hash size={13} className="text-copilot-pink" />
+                <span className="mono text-[13px] font-bold text-copilot-deep">{v.tag}</span>
+              </div>
+              <div className="text-[12.5px] text-fg-muted mb-2 min-h-[38px]">{v.role}</div>
+              <div className="mono text-[11.5px] bg-canvas-subtle border border-border rounded px-2 py-1.5 text-fg">{v.sample}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   10. INSTRUCTIONS
+   ============================================================ */
+function InstructionsSection() {
+  return (
+    <section id="instructions" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="10" eyebrow="Tell Copilot how your repo works" title="Six places to write custom instructions."
+          sub="Instructions are durable — they apply to every chat, every completion, every agent run. Start with one file in .github/copilot-instructions.md and grow from there." />
+
+        <div className="grid lg:grid-cols-12 gap-6 mt-10">
+          <div className="lg:col-span-5 space-y-2">
+            {INSTRUCTIONS_FILES.map((f, i) => (
+              <div key={i} className="pcard p-3.5 flex items-start gap-3 pcard-hover reveal">
+                <div className="w-9 h-9 rounded-md bg-canvas-subtle border border-border flex items-center justify-center shrink-0">
+                  <f.Icon size={16} className="text-copilot-deep" />
+                </div>
+                <div className="flex-1">
+                  <div className="mono text-[12.5px] font-semibold text-fg">{f.path}</div>
+                  <div className="text-[11.5px] text-fg-muted mt-0.5">{f.scope}</div>
+                  <div className="text-[12px] text-fg mt-1">{f.when}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="lg:col-span-7">
+            <Blob title=".github/copilot-instructions.md" icon={<FileCode2 size={14} className="text-fg-muted" />} lines={[
+              '<span class="tok-h"># Engineering Core · Copilot charter</span>',
+              '',
+              '<span class="tok-h">## Stack</span>',
+              '- .NET 9 services (Clean Architecture + DDD)',
+              '- React 19 + TS frontends, Tailwind, shadcn/ui',
+              '- Postgres 16 · Redis · Kafka · OpenTelemetry',
+              '',
+              '<span class="tok-h">## Conventions</span>',
+              '- Conventional commits. Never commit on `main`.',
+              '- Tests colocated. Use <span class="tok-s">`describe`/`it`</span>, never <span class="tok-s">`test`</span>.',
+              '- Prefer <span class="tok-k">records</span> in C#; <span class="tok-k">const</span> in TS.',
+              '',
+              '<span class="tok-h">## Do not</span>',
+              '- Do not introduce a new deps manager or CSS framework.',
+              '- Do not use <span class="tok-s">`any`</span> in TS. Never.',
+              '- Do not hand-roll auth; use our <span class="tok-n">AuthMiddleware</span>.',
+              '',
+              '<span class="tok-h">## Prefer</span>',
+              '- Small PRs (&lt; 400 LOC). Link a Jira key in the title.',
+              '- Proposing tests alongside code edits.',
+            ]} />
+            <div className="mt-3 callout callout-tip">
+              <div className="flex items-start gap-2">
+                <Lightbulb size={14} className="text-success-emphasis mt-0.5" />
+                <div className="text-[12.5px] text-fg">Tip: keep the root file short. For language-specific rules, use glob-scoped <span className="mono">.instructions.md</span> files with front-matter.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   11. PROMPT FILES
+   ============================================================ */
+function PromptsSection() {
+  return (
+    <section id="prompts" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="11" eyebrow="Reusable task prompts" title="Prompt files = your team's macros."
+          sub="A prompt file is a pre-baked message — parameters, context, format. You trigger it via /slash. Once written, everyone on the team types the same thing and gets consistent output." />
+
+        <div className="grid lg:grid-cols-2 gap-6 mt-10">
+          <Blob title=".github/prompts/new-endpoint.prompt.md" icon={<Command size={14} className="text-fg-muted" />} lines={[
+            '<span class="tok-y">---</span>',
+            '<span class="tok-y">description:</span> <span class="tok-s">"Add a new REST endpoint with tests"</span>',
+            '<span class="tok-y">slash:</span> <span class="tok-s">"/new-endpoint"</span>',
+            '<span class="tok-y">args:</span>',
+            '  - <span class="tok-y">method:</span> (GET | POST | PUT | DELETE)',
+            '  - <span class="tok-y">path:</span> string',
+            '<span class="tok-y">---</span>',
+            '',
+            'Implement a {{method}} endpoint at <span class="tok-s">`{{path}}`</span>',
+            'in the API project. Follow Clean Architecture:',
+            '',
+            '- Add controller in Api/',
+            '- Add handler in Application/',
+            '- Add entity / command / DTO as needed',
+            '- Write one integration test (xUnit + TestContainers)',
+            '- Update OpenAPI + README',
+            '',
+            'Use FluentValidation. Return <span class="tok-n">ProblemDetails</span> on errors.',
+          ]} />
+
+          <div className="space-y-4">
+            <CopilotChat
+              question="/new-endpoint POST /invoices"
+              answer={<div className="space-y-2">
+                <div className="text-[13px]">On it. Scaffolding 6 files:</div>
+                <div className="text-[12.5px] mono text-fg-muted space-y-1">
+                  <div>+ Api/Controllers/InvoicesController.cs</div>
+                  <div>+ Application/Invoices/CreateInvoiceHandler.cs</div>
+                  <div>+ Application/Invoices/CreateInvoiceCommand.cs</div>
+                  <div>+ Application/Invoices/CreateInvoiceValidator.cs</div>
+                  <div>+ Tests/Api/InvoicesControllerTests.cs</div>
+                  <div>~ docs/openapi.yaml</div>
+                </div>
+              </div>}
+            />
+            <div className="callout callout-important">
+              <div className="flex items-start gap-2">
+                <Sparkles size={14} className="text-done-emphasis mt-0.5" />
+                <div className="text-[12.5px] text-fg">A single prompt file replaces a 20-minute "explain the pattern" onboarding for every new engineer.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   12. CUSTOM AGENTS (.agent.md)
+   ============================================================ */
+function AgentsSection() {
+  return (
+    <section id="agents" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="12" eyebrow="Personas via .agent.md" title="Custom agents are named modes for Copilot."
+          sub="Where instructions apply to the whole repo, a .agent.md file defines a named hat. Switch to it in the chat dropdown and Copilot behaves differently — different prompt, different defaults, often different MCPs." />
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {AGENTS_EXAMPLES.map((a, i) => (
+            <div key={i} className="pcard pcard-hover p-5 reveal">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-9 h-9 rounded-full grad-border grad-copilot-bg flex items-center justify-center text-white">
+                  <UserRound size={16} />
+                </div>
+                <div>
+                  <div className="mono text-[12.5px] font-semibold text-copilot-deep">{a.name}</div>
+                  <div className="text-[10.5px] text-fg-muted uppercase tracking-wider">custom agent</div>
+                </div>
+              </div>
+              <div className="text-[13px] text-fg mb-3 min-h-[48px]">{a.purpose}</div>
+              <div className="mono text-[11.5px] bg-canvas-subtle border border-border rounded px-2.5 py-2 text-fg-muted italic leading-relaxed">"{a.snippet}"</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   13. SKILLS
+   ============================================================ */
+function SkillsSection() {
+  return (
+    <section id="skills" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="13" eyebrow="Skills" title="Multi-file capabilities with scripts and templates."
+          sub="A skill is a folder with SKILL.md and supporting files — templates, examples, validation scripts. Copilot reads the skill when it's relevant and follows the structured instructions inside." />
+
+        <div className="grid lg:grid-cols-12 gap-6 mt-10">
+          <div className="lg:col-span-5">
+            <div className="pcard p-5">
+              <div className="flex items-center gap-2 mb-3 pb-3 border-b border-border-subtle">
+                <FolderGit2 size={16} className="text-accent-emphasis" />
+                <span className="mono text-[12.5px] font-semibold">.github/skills/</span>
+              </div>
+              <div className="tree space-y-1">
+                <div><span className="folder">📁 release-notes/</span></div>
+                <div className="pl-5">├─ <span className="skill">SKILL.md</span></div>
+                <div className="pl-5">├─ templates/changelog.md</div>
+                <div className="pl-5">└─ scripts/collect-commits.sh</div>
+                <div className="mt-1"><span className="folder">📁 migrations/</span></div>
+                <div className="pl-5">├─ <span className="skill">SKILL.md</span></div>
+                <div className="pl-5">├─ templates/up.sql</div>
+                <div className="pl-5">└─ templates/down.sql</div>
+                <div className="mt-1"><span className="folder">📁 a11y-audit/</span></div>
+                <div className="pl-5">├─ <span className="skill">SKILL.md</span></div>
+                <div className="pl-5">└─ scripts/axe-run.mjs</div>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-3">
+            {SKILLS_EXAMPLES.map((s, i) => (
+              <div key={i} className="pcard pcard-hover p-4 reveal">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Hammer size={14} className="text-sponsors-emphasis" />
+                  <span className="mono text-[13px] font-semibold text-copilot-deep">{s.name}</span>
+                </div>
+                <div className="text-[12.5px] text-fg-muted leading-relaxed">{s.does}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   14. MCP
+   ============================================================ */
+function MCPSection() {
+  return (
+    <section id="mcp" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="14" eyebrow="Model Context Protocol" title="MCP = USB-C for Copilot."
+          sub="MCP lets any service expose 'tools' Copilot can call. GitHub is built-in; Playwright, Sentry, Postgres, Notion, Linear — wire them up in a single JSON config." />
+
+        <div className="grid lg:grid-cols-12 gap-6 mt-10">
+          <div className="lg:col-span-6">
+            <Blob title=".vscode/mcp.json" icon={<Plug size={14} className="text-fg-muted" />} lines={[
+              '{',
+              '  <span class="tok-y">"servers"</span>: {',
+              '    <span class="tok-y">"github"</span>: { <span class="tok-y">"type"</span>: <span class="tok-s">"http"</span>, <span class="tok-y">"url"</span>: <span class="tok-s">"https://api.githubcopilot.com/mcp/"</span> },',
+              '    <span class="tok-y">"playwright"</span>: {',
+              '      <span class="tok-y">"command"</span>: <span class="tok-s">"npx"</span>,',
+              '      <span class="tok-y">"args"</span>: [<span class="tok-s">"-y"</span>, <span class="tok-s">"@playwright/mcp"</span>]',
+              '    },',
+              '    <span class="tok-y">"sentry"</span>: {',
+              '      <span class="tok-y">"type"</span>: <span class="tok-s">"http"</span>,',
+              '      <span class="tok-y">"url"</span>: <span class="tok-s">"https://mcp.sentry.dev/mcp"</span>,',
+              '      <span class="tok-y">"env"</span>: { <span class="tok-y">"SENTRY_AUTH_TOKEN"</span>: <span class="tok-s">"${env:SENTRY}"</span> }',
+              '    }',
+              '  }',
+              '}',
+            ]} />
+          </div>
+          <div className="lg:col-span-6 grid sm:grid-cols-2 gap-3">
+            {MCP_EXAMPLES.map((m, i) => (
+              <a key={i} href={m.url} target="_blank" rel="noreferrer" className="pcard pcard-hover p-4 block reveal">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Plug size={13} className="text-copilot-blue" />
+                  <span className="mono text-[13px] font-semibold">{m.name}</span>
+                  <ArrowUpRight size={11} className="ml-auto text-fg-muted" />
+                </div>
+                <div className="text-[12.5px] text-fg mb-1">{m.does}</div>
+                <div className="text-[11px] text-fg-muted">{m.who}</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   15. COPILOT CLI
+   ============================================================ */
+function CliSection() {
+  return (
+    <section id="cli" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="15" eyebrow="Copilot CLI" title="Agent mode without the editor."
+          sub="`copilot` in your terminal is the full agent loop — reads files, edits, runs commands, calls MCP servers. Great for long refactors where you want git-level control and zero GUI." />
+
+        <div className="grid lg:grid-cols-12 gap-6 mt-10">
+          <div className="lg:col-span-7">
+            <div className="term">
+              <div className="term-head">
+                <span className="term-dot" style={{ background: "#FF5F57" }} />
+                <span className="term-dot" style={{ background: "#FEBC2E" }} />
+                <span className="term-dot" style={{ background: "#29C840" }} />
+                <span className="mono text-[12px] text-fg-subtle ml-2">~/engineering-core/api · copilot</span>
+              </div>
+              <div className="term-body">
+                <div><span style={{ color: "#7EE787" }}>$</span> npm i -g @github/copilot</div>
+                <div className="text-fg-subtle mt-1">added 47 packages in 3s</div>
+                <div className="mt-3"><span style={{ color: "#7EE787" }}>$</span> copilot</div>
+                <div className="mt-1" style={{ color: "#A371F7" }}>Copilot CLI · Sonnet 4.6 · /mcp github,sentry,playwright</div>
+                <div className="mt-2"><span style={{ color: "#A371F7" }}>{"›"}</span> refactor the invoice service to use repository pattern</div>
+                <div className="mt-2 text-[#F0BF71]">▸ reading 6 files…</div>
+                <div className="text-[#F0BF71]">▸ proposing 4 edits…</div>
+                <div className="text-[#7EE787]">▸ running: dotnet test Invoices.Tests</div>
+                <div className="text-[#7EE787]">▸ 52 passed, 0 failed</div>
+                <div className="mt-2 text-white">Done. Want me to open a PR? <span className="caret" /></div>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="pcard overflow-hidden">
+              <div className="px-4 py-2.5 bg-canvas-subtle border-b border-border text-[11px] uppercase tracking-wider text-fg-muted font-semibold">commands you'll use</div>
+              <div className="divide-y divide-border-subtle">
+                {CLI_COMMANDS.map((c, i) => (
+                  <div key={i} className="px-4 py-2.5 flex items-start gap-3 text-[12.5px]">
+                    <span className="mono text-copilot-deep font-semibold min-w-[130px]">{c.cmd}</span>
+                    <span className="text-fg-muted flex-1">{c.what}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   16. CLOUD AGENT
+   ============================================================ */
+function CloudAgentSection() {
+  return (
+    <section id="cloudagent" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="16" eyebrow="Coding agent in the cloud" title="Assign @copilot to an issue. Go get coffee."
+          sub="Tag @copilot on any issue and a fresh cloud VM takes it on. Writes code, runs tests, opens a PR, responds to review comments. Async. No laptop required." />
+
+        <div className="mt-10 pr shadow-primer">
+          <div className="pr-head">
+            <div className="flex items-center gap-3 mb-2 flex-wrap">
+              <span className="pill pill-open"><CircleDot size={10} /> Open</span>
+              <span className="pill pill-copilot"><Sparkles size={11} /> copilot authored</span>
+              <span className="pill pill-draft">3 commits</span>
+              <span className="pill pill-default">+218 -37</span>
+            </div>
+            <div className="display text-[26px] text-fg leading-tight mt-1">Add CSV export to the invoices page <span className="text-fg-muted font-normal">#482</span></div>
+            <div className="flex items-center gap-2 mt-3 text-[12.5px] text-fg-muted">
+              <div className="avatar-copilot" style={{ width: 22, height: 22 }}><CopilotMark size={14} /></div>
+              <span><b className="text-fg">copilot</b> wants to merge into <span className="mono">main</span> from <span className="mono">copilot/issue-471</span></span>
+            </div>
+          </div>
+          <div className="pr-sub flex items-center gap-4 flex-wrap">
+            <span className="flex items-center gap-1.5"><Check size={12} className="text-success-emphasis" /> CI passing · 3/3 checks</span>
+            <span className="flex items-center gap-1.5"><GitCommit size={12} /> 3 commits</span>
+            <span className="flex items-center gap-1.5"><FileCode2 size={12} /> 6 files changed</span>
+            <span className="flex items-center gap-1.5"><MessageSquare size={12} /> 4 review comments addressed</span>
+          </div>
+          <div className="pr-body">
+            <div className="space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="avatar-copilot"><CopilotMark size={16} /></div>
+                <div className="bubble-copilot flex-1">
+                  <div className="text-[11.5px] text-fg-muted uppercase tracking-wider mb-1">Copilot · initial plan</div>
+                  <div className="text-[13px] text-fg leading-relaxed">
+                    I'll add a CSV export button beside the existing PDF one. Reusing AuthorizedDownload for gating, streaming rows from IInvoiceQuery so memory stays flat. Tests alongside each change. Here's my plan:
+                  </div>
+                  <ul className="mt-2 space-y-1 text-[12.5px] text-fg pl-4 list-disc">
+                    <li>Add <span className="mono">/invoices/export.csv</span> controller action</li>
+                    <li>Extract <span className="mono">InvoiceExportFormatter</span> (PDF + CSV)</li>
+                    <li>Add button in React InvoicesToolbar</li>
+                    <li>Integration tests for both formats</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="avatar">EC</div>
+                <div className="bubble flex-1">
+                  <div className="text-[11.5px] text-fg-muted uppercase tracking-wider mb-1">engineering_core · review</div>
+                  <div className="text-[13px] text-fg">Nice. Please also add rate-limit headers, and the filename should include the date.</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="avatar-copilot"><CopilotMark size={16} /></div>
+                <div className="bubble-copilot flex-1">
+                  <div className="text-[11.5px] text-fg-muted uppercase tracking-wider mb-1">Copilot · addressed</div>
+                  <div className="text-[13px] text-fg">Done. Added <span className="mono">RateLimitFilter</span> (10/min per user) and filename now <span className="mono">invoices-YYYY-MM-DD.csv</span>. Re-ran tests, green.</div>
+                </div>
+              </div>
+            </div>
+            <div className="mt-5 pt-4 border-t border-border flex items-center gap-2">
+              <button className="btn-primary btn"><GitMerge size={13} /> Merge pull request</button>
+              <button className="btn"><ChevronDown size={13} /></button>
+              <div className="ml-auto text-[12px] text-fg-muted">You can also <span className="mono">@copilot</span> on any comment to delegate a change.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   17. CODE REVIEW
+   ============================================================ */
+function ReviewSection() {
+  return (
+    <section id="review" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="17" eyebrow="Copilot code review" title="A reviewer that has read the whole project."
+          sub="Agentic code review (GA March 2026) gathers full-project context before commenting. If you like a suggestion, hand it to @copilot and the fix ships as a PR." />
+
+        <div className="pcard mt-10 shadow-primer overflow-hidden">
+          <div className="px-5 py-3 bg-canvas-subtle border-b border-border flex items-center gap-3">
+            <FileCode2 size={14} className="text-fg-muted" />
+            <span className="mono text-[13px] font-semibold">src/billing/charge.ts</span>
+            <span className="pill pill-copilot ml-auto">3 review comments</span>
+          </div>
+          <div className="divide-y divide-border-subtle">
+            {[
+              { line: 42, sev: "warn", title: "Silent double-charge possible", body: "If the user retries within 2s, `idempotencyKey` isn't set until after DB write. Move it to the start of the handler.", action: "Assign fix to @copilot" },
+              { line: 88, sev: "note", title: "Unnecessary cast", body: "`as Decimal` — you already have a typed accessor on line 12. Using it removes runtime validation.", action: null },
+              { line: 140, sev: "danger", title: "Missing rate-limit header", body: "Every other billing endpoint sets `RateLimit-Remaining`. Consistency helps the client's retry logic.", action: "Assign fix to @copilot" },
+            ].map((c, i) => (
+              <div key={i} className="px-5 py-4 flex items-start gap-3">
+                <div className="shrink-0 w-10 h-10 rounded-full bg-canvas-subtle border border-border flex items-center justify-center">
+                  {c.sev === "warn" && <AlertTriangle size={16} className="text-attention-emphasis" />}
+                  {c.sev === "note" && <Info size={16} className="text-accent-emphasis" />}
+                  {c.sev === "danger" && <ShieldAlert size={16} className="text-danger-emphasis" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-semibold text-[13.5px] text-fg">{c.title}</span>
+                    <span className="pill pill-default mono">L{c.line}</span>
+                  </div>
+                  <div className="text-[13px] text-fg-muted leading-relaxed">{c.body}</div>
+                  {c.action && (
+                    <button className="btn mt-3 text-[12px]"><CopilotMark size={12} /> {c.action}</button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   18. AUTOFIX
+   ============================================================ */
+function AutofixSection() {
+  return (
+    <section id="autofix" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="18" eyebrow="Copilot Autofix" title="CodeQL finds it. Copilot patches it."
+          sub="Autofix watches PRs for known vulnerability classes (SQLi, XSS, prototype pollution, path traversal — the usual suspects) and proposes a working fix inline. You click apply." />
+
+        <div className="pcard mt-10 overflow-hidden">
+          <div className="px-5 py-3 bg-canvas-subtle border-b border-border flex items-center gap-3">
+            <ShieldCheck size={14} className="text-done-emphasis" />
+            <span className="mono text-[13px] font-semibold">CodeQL · SQL Injection (high)</span>
+            <span className="pill pill-copilot ml-auto"><Sparkles size={11} /> autofix ready</span>
+          </div>
+          <div className="blob-body font-mono">
+            <div className="blob-line"><span className="blob-ln">18</span><span className="blob-code"><span className="tok-k">async</span> <span className="tok-n">getUser</span>(<span className="tok-n">id</span>: <span className="tok-n">string</span>) {"{"}</span></div>
+            <div className="blob-line"><span className="blob-ln">19</span><span className="blob-code diff-del">  return db.query(`SELECT * FROM users WHERE id='${"$"}{"{"}id{"}"}'`);</span></div>
+            <div className="blob-line"><span className="blob-ln">20</span><span className="blob-code diff-add">  return db.query('SELECT * FROM users WHERE id=$1', [id]);</span></div>
+            <div className="blob-line"><span className="blob-ln">21</span><span className="blob-code">{"}"}</span></div>
+          </div>
+          <div className="px-5 py-3 bg-canvas-subtle border-t border-border flex items-center gap-3 text-[12.5px]">
+            <CopilotMark size={16} />
+            <span className="text-fg">Proposed by Copilot — parameterizes the query, removes string interpolation. CodeQL rule <span className="mono">js/sql-injection</span>.</span>
+            <button className="btn-primary btn ml-auto text-[12px]"><Check size={12} /> Commit fix</button>
+          </div>
+        </div>
+
+        <div className="callout callout-tip mt-6 max-w-3xl">
+          <div className="flex items-start gap-2">
+            <ShieldCheck size={14} className="text-success-emphasis mt-0.5" />
+            <div className="text-[12.5px] text-fg">Autofix now covers ~90% of public GitHub code, across every major language. Turn it on org-wide in Code security → Autofix.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   19. SPEC KIT
+   ============================================================ */
+function SpecKitSection() {
+  return (
+    <section id="speckit" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="19" eyebrow="Spec-driven development" title="GitHub Spec Kit: feature ask → PR, in four steps."
+          sub="Spec Kit is a CLI / chat workflow that walks you from 'I want a thing' to running code via auditable artefacts — spec.md, plan.md, tasks.md, then implementation."
+          right={<a className="pretty text-[13px]" href="https://github.com/github/spec-kit" target="_blank" rel="noreferrer">github/spec-kit <ArrowUpRight size={11} className="inline" /></a>}
+        />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {SPECKIT_STEPS.map((s, i) => (
+            <div key={i} className="pcard p-5 reveal pcard-hover">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-8 h-8 rounded-full grad-copilot-bg text-white font-bold text-sm flex items-center justify-center">{i + 1}</div>
+                <span className="mono text-[13px] font-bold text-copilot-deep">{s.cmd}</span>
+                <span className="ml-auto pill pill-default text-[10.5px]">{s.stage}</span>
+              </div>
+              <div className="text-[12.5px] text-fg mb-3 min-h-[54px]">{s.doing}</div>
+              <div className="text-[11.5px] text-fg-muted border-t border-border-subtle pt-2"><b>Output:</b> {s.out}</div>
+            </div>
+          ))}
+        </div>
+
+        <Blob title="docs/001-csv-export/tasks.md" icon={<ListChecks size={14} className="text-fg-muted" />} lines={[
+          '<span class="tok-h"># Tasks · CSV export for invoices</span>',
+          '',
+          '- [x] 1. Add <span class="tok-n">InvoiceExportFormatter</span> interface',
+          '- [x] 2. Implement <span class="tok-n">CsvFormatter</span> (tests)',
+          '- [x] 3. Wire <span class="tok-n">InvoicesController.ExportCsv</span>',
+          '- [ ] 4. Add React button with auth guard',
+          '- [ ] 5. Integration test streaming 100k rows stays under 256MB',
+          '- [ ] 6. Update OpenAPI + README',
+        ]} />
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   20. EXTENSIONS
+   ============================================================ */
+function ExtensionsSection() {
+  const cats = ["All", ...Array.from(new Set(EXTENSIONS.map(e => e.cat)))];
+  const [cat, setCat] = useState("All");
+  const rows = cat === "All" ? EXTENSIONS : EXTENSIONS.filter(e => e.cat === cat);
+  return (
+    <section id="extensions" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="20" eyebrow="Copilot Extensions" title="Third-party chat participants, in one marketplace."
+          sub="Extensions are @handles contributed by partners. Install with one click; they ride your Copilot subscription and respect your org policies."
+          right={
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {cats.map(c => (
+                <button key={c} onClick={() => setCat(c)} className={"pill " + (cat === c ? "pill-copilot" : "pill-default")}>{c}</button>
+              ))}
+            </div>
+          }
+        />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3 mt-10">
+          {rows.map((e, i) => (
+            <div key={i} className="pcard pcard-hover p-4 reveal">
+              <div className="flex items-center gap-2 mb-2">
+                <Puzzle size={14} className="text-copilot-purple" />
+                <span className="mono text-[13px] font-semibold">@{e.name.toLowerCase().replace(/\s/g, "")}</span>
+                <span className="ml-auto pill pill-default text-[10.5px]">{e.installs}</span>
+              </div>
+              <div className="text-[12.5px] text-fg mb-2">{e.does}</div>
+              <div className="text-[11px] text-fg-muted uppercase tracking-wider">{e.cat}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   21. GITHUB SPARK
+   ============================================================ */
+function SparkSection() {
+  return (
+    <section id="spark" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="21" eyebrow="GitHub Spark" title="Describe an app. Get a full-stack deploy."
+          sub="Spark takes a single-paragraph description and outputs a working React + TS app with auth, storage, AI features, and deploys it to Azure Container Apps. Pro+ / Enterprise preview." />
+
+        <div className="grid lg:grid-cols-2 gap-6 mt-10">
+          <div className="pcard p-5">
+            <div className="flex items-center gap-2 mb-3">
+              <Sparkles size={16} className="text-done-emphasis" />
+              <div className="display text-lg">Your prompt</div>
+            </div>
+            <div className="bubble text-[13px] leading-relaxed text-fg">
+              A <b>tiny team ledger</b>. Lets an engineering manager log 1-on-1 notes per report, tag action items, and see a weekly digest. GitHub SSO. Nice dark mode.
+            </div>
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div className="pcard p-2.5"><div className="text-[11px] text-fg-muted">LOC</div><div className="display text-xl grad-copilot">1,842</div></div>
+              <div className="pcard p-2.5"><div className="text-[11px] text-fg-muted">Files</div><div className="display text-xl grad-copilot">28</div></div>
+              <div className="pcard p-2.5"><div className="text-[11px] text-fg-muted">Time</div><div className="display text-xl grad-copilot">4m</div></div>
+            </div>
+          </div>
+          <div className="pcard p-0 overflow-hidden">
+            <div className="px-4 py-2.5 bg-canvas-subtle border-b border-border flex items-center gap-3">
+              <Rocket size={14} className="text-sponsors-emphasis" />
+              <span className="mono text-[12.5px] font-semibold">spark / team-ledger</span>
+              <span className="pill pill-open ml-auto"><Check size={10} /> deployed</span>
+            </div>
+            <div className="p-5 space-y-2.5 text-[13px]">
+              <div className="flex items-center gap-2"><Check size={13} className="text-success-emphasis" /> React 19 + TS + Tailwind scaffolded</div>
+              <div className="flex items-center gap-2"><Check size={13} className="text-success-emphasis" /> Postgres schema + migrations</div>
+              <div className="flex items-center gap-2"><Check size={13} className="text-success-emphasis" /> GitHub SSO + session middleware</div>
+              <div className="flex items-center gap-2"><Check size={13} className="text-success-emphasis" /> Weekly digest cron (Azure Functions)</div>
+              <div className="flex items-center gap-2"><Check size={13} className="text-success-emphasis" /> Deployed to Azure Container Apps</div>
+              <div className="flex items-center gap-2"><Check size={13} className="text-success-emphasis" /> Preview URL ready</div>
+            </div>
+            <div className="px-5 py-3 border-t border-border bg-canvas-subtle flex items-center gap-2">
+              <a className="pretty text-[12.5px]" href="https://github.com/features/spark">github.com/features/spark <ArrowUpRight size={11} className="inline" /></a>
+              <span className="text-fg-subtle">·</span>
+              <span className="text-[12px] text-fg-muted">Pro+ or Enterprise required</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   22. AWESOME-COPILOT
+   ============================================================ */
+function AwesomeSection() {
+  const items = [
+    { k: "Instructions", n: "380+", i: FileCode2, t: "pill-blue" },
+    { k: "Prompts",      n: "260+", i: Command, t: "pill-copilot" },
+    { k: "Agents",       n: "140+", i: UserRound, t: "pill-open" },
+    { k: "Skills",       n: "90+",  i: Hammer, t: "pill-pink" },
+    { k: "MCP servers",  n: "120+", i: Plug, t: "pill-attn" },
+    { k: "Chat modes",   n: "40+",  i: MessageSquare, t: "pill-merged" },
+  ];
+  return (
+    <section id="awesome" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="22" eyebrow="awesome-copilot" title="The community hub."
+          sub="A community-curated catalog of instructions, prompts, agents, skills, MCP servers, and chat modes. Full-text searchable. Copy-pastable."
+          right={<a className="pretty text-[13px]" href="https://github.com/github/awesome-copilot" target="_blank" rel="noreferrer">github/awesome-copilot <ArrowUpRight size={11} className="inline" /></a>}
+        />
+        <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-3 mt-10">
+          {items.map((it, i) => (
+            <div key={i} className="pcard pcard-hover p-5 text-center reveal">
+              <it.i size={20} className="text-copilot-deep mx-auto mb-2" />
+              <div className="display text-3xl grad-copilot">{it.n}</div>
+              <div className="text-[12px] text-fg-muted mt-1">{it.k}</div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-8 pcard p-5">
+          <div className="flex items-center gap-2 mb-3"><Library size={14} className="text-copilot-deep" /><span className="font-semibold text-[13px]">Where to browse</span></div>
+          <div className="grid md:grid-cols-2 gap-3 text-[13px]">
+            <a className="pretty" href="https://github.com/github/awesome-copilot">github.com/github/awesome-copilot <ArrowUpRight size={11} className="inline" /></a>
+            <a className="pretty" href="https://github.com/topics/copilot-instructions">topics/copilot-instructions <ArrowUpRight size={11} className="inline" /></a>
+            <a className="pretty" href="https://github.com/topics/copilot-agent">topics/copilot-agent <ArrowUpRight size={11} className="inline" /></a>
+            <a className="pretty" href="https://github.com/topics/copilot-skill">topics/copilot-skill <ArrowUpRight size={11} className="inline" /></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   23. ENTERPRISE
+   ============================================================ */
+function EnterpriseSection() {
+  const caps = [
+    { Icon: BookOpen, title: "Knowledge bases", body: "Index repos, wiki, Confluence, Notion. Copilot grounds chat answers in your org's truth, not just code." },
+    { Icon: ShieldCheck, title: "IP indemnity", body: "GitHub stands behind Copilot suggestions. Content exclusions block matching public code from ever being shown." },
+    { Icon: KeySquare, title: "SSO, SAML, SCIM", body: "Provision and deprovision via your IdP. Per-group policy. Per-user audit trail." },
+    { Icon: ScrollText, title: "Audit log streaming", body: "Every Copilot event flows to Splunk/Datadog/Azure Monitor. Compliance teams relax." },
+    { Icon: BrainCircuit, title: "Custom models", body: "Fine-tune a frontier model on your private code for even better completions. Enterprise only." },
+    { Icon: GitPullRequest, title: "PR summaries + review", body: "Agentic code review as a first-class reviewer on every PR, with knowledge-base grounding." },
+  ];
+  return (
+    <section id="enterprise" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="23" eyebrow="Copilot for Enterprise" title="Policy, provenance, and scale."
+          sub="Enterprise Copilot is the same Copilot — plus the controls that make procurement relax. Knowledge bases are the killer feature." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {caps.map((c, i) => (
+            <div key={i} className="pcard pcard-hover p-5 reveal">
+              <div className="w-10 h-10 rounded-lg bg-canvas-subtle border border-border flex items-center justify-center mb-3">
+                <c.Icon size={18} className="text-copilot-deep" />
+              </div>
+              <div className="display text-lg text-fg mb-1.5">{c.title}</div>
+              <div className="text-[12.5px] text-fg-muted leading-relaxed">{c.body}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   24. WHAT'S NEW
+   ============================================================ */
+function WhatsNewSection() {
+  const tags = ["All", ...Array.from(new Set(WHATSNEW.map(w => w.tag)))];
+  const [tag, setTag] = useState("All");
+  const rows = tag === "All" ? WHATSNEW : WHATSNEW.filter(w => w.tag === tag);
+  return (
+    <section id="whatsnew" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="24" eyebrow="The last six months" title="What changed since November."
+          sub="Copilot ships weekly. A short timeline of the biggest shifts — pricing, models, agents, review."
+          right={
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {tags.map(t => (
+                <button key={t} onClick={() => setTag(t)} className={"pill " + (tag === t ? "pill-copilot" : "pill-default")}>{t}</button>
+              ))}
+            </div>
+          }
+        />
+        <div className="mt-10 relative">
+          <div className="absolute left-3 md:left-[92px] top-0 bottom-0 w-px bg-border" />
+          <div className="space-y-4">
+            {rows.map((w, i) => (
+              <div key={i} className="flex items-start gap-4 reveal">
+                <div className="hidden md:block w-[86px] text-right mt-1">
+                  <div className="text-[11px] text-fg-muted uppercase tracking-wider">{w.date}</div>
+                </div>
+                <div className="relative w-6 shrink-0 flex justify-center">
+                  <div className="w-3 h-3 rounded-full grad-copilot-bg mt-1.5 ring-4 ring-canvas" />
+                </div>
+                <div className="flex-1 pcard p-4">
+                  <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                    <span className="pill pill-copilot">{w.tag}</span>
+                    <span className="md:hidden pill pill-default">{w.date}</span>
+                    <span className="font-semibold text-[13.5px]">{w.title}</span>
+                  </div>
+                  <div className="text-[13px] text-fg-muted leading-relaxed">{w.body}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   25. ROLES
+   ============================================================ */
+function RolesSection() {
+  return (
+    <section id="roles" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="25" eyebrow="By role" title="Copilot for your day-to-day."
+          sub="The surface changes dramatically by role. Here's what a day with Copilot looks like across eight common ones." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+          {ROLES.map((r, i) => (
+            <div key={i} className="pcard p-5 pcard-hover reveal">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="w-9 h-9 rounded-md bg-canvas-subtle border border-border flex items-center justify-center">
+                  <r.Icon size={16} className="text-copilot-deep" />
+                </div>
+                <div className="display text-[15px] leading-tight">{r.name}</div>
+              </div>
+              <ul className="space-y-1.5 mb-3">
+                {r.daily.map((d, j) => (
+                  <li key={j} className="flex items-start gap-2 text-[12px] text-fg">
+                    <CornerDownRight size={11} className="text-fg-muted mt-1 shrink-0" /> {d}
+                  </li>
+                ))}
+              </ul>
+              <div className="pt-3 border-t border-border-subtle text-[11.5px] text-copilot-deep italic"><Sparkles size={11} className="inline mr-1" /> {r.power}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   26. CASE STUDY
+   ============================================================ */
+function CaseStudySection() {
+  const turns = [
+    { who: "me", t: "09:42", text: "We need a CSV export for the invoices page, gated the same way PDF export is." },
+    { who: "cop", t: "09:42", text: "Reading InvoicesController, AuthorizedDownload, and IInvoiceQuery. I see PDF uses InvoiceExportFormatter. I'll add Csv as a second formatter + controller action. Plan ok?" },
+    { who: "me", t: "09:43", text: "yes" },
+    { who: "cop", t: "09:44", text: "Edited 4 files. Running dotnet test… 52/52 pass. Running pnpm test… 118/118 pass. Want me to open a draft PR?" },
+    { who: "me", t: "09:44", text: "yes, #482" },
+    { who: "cop", t: "09:45", text: "Opened PR #482. I'll wait for review." },
+    { who: "me", t: "10:10", text: "review comment: filename should be invoices-YYYY-MM-DD.csv, and please rate-limit to 10/min." },
+    { who: "cop", t: "10:12", text: "Addressed both in 1 commit. Tests green. Thread resolved. Ready for merge." },
+    { who: "me", t: "10:14", text: "merged" },
+  ];
+  return (
+    <section id="case" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="26" eyebrow="Case study" title="From feature ask to merged PR — 32 minutes."
+          sub="A real agent-mode transcript. One developer, one issue, one thread, one PR." />
+
+        <div className="pcard mt-10 overflow-hidden shadow-primer">
+          <div className="px-5 py-3 bg-canvas-subtle border-b border-border flex items-center gap-3">
+            <PlayCircle size={14} className="text-success-emphasis" />
+            <span className="mono text-[13px] font-semibold">#471 · CSV export for invoices</span>
+            <span className="pill pill-merged ml-auto"><Check size={10} /> merged</span>
+          </div>
+          <div className="divide-y divide-border-subtle">
+            {turns.map((t, i) => (
+              <div key={i} className={"flex items-start gap-3 px-5 py-3 " + (t.who === "cop" ? "bg-[#FDFAFF]" : "")}>
+                {t.who === "me"
+                  ? <div className="avatar shrink-0">EC</div>
+                  : <div className="avatar-copilot shrink-0"><CopilotMark size={16} /></div>}
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <span className="text-[12px] font-semibold">{t.who === "me" ? "engineering_core" : "copilot"}</span>
+                    <span className="text-[11px] text-fg-muted">{t.t}</span>
+                  </div>
+                  <div className="text-[13px] text-fg leading-relaxed">{t.text}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="px-5 py-3 bg-canvas-subtle border-t border-border text-[12.5px] flex items-center gap-3 flex-wrap">
+            <GitMerge size={13} className="text-done-emphasis" /> <b>Merged</b> by engineering_core · 32m total · 6 files · +218 / −37
+            <span className="ml-auto text-fg-muted">Cost: ~0.9 premium requests</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   TODAY · FRESH DROPS (updated 2026-04-24)
+   ============================================================ */
+const COPILOT_DROPS = [
+  { date: "Apr 20", tag: "PLANS", title: "Individual plans restructured",
+    body: "The single Individual tier split into Essential + Pro+. Pro+ now gets 5× Pro's usage limits. New Pro / Pro+ / Student sign-ups paused. Opus 4.7 moves to Pro+ only. Existing subscriptions unchanged.",
+    url: "https://github.blog/changelog/2026-04-20-changes-to-github-copilot-plans-for-individuals/" },
+  { date: "Apr 20", tag: "UX", title: "Usage visible in VS Code + CLI",
+    body: "You now see remaining premium requests inline in the VS Code status bar and Copilot CLI header. No more surprise ceilings — and a contribution-graph view shows your drain pattern per day.",
+    url: "https://github.blog/changelog/label/copilot/" },
+  { date: "Apr",    tag: "CLI", title: "Copilot CLI · named sessions + MCP OAuth",
+    body: "Named + resumable sessions. Cleaner MCP OAuth handshake. Tuned LSP timeouts. Linux/Windows stability fixes. Timeline + text rendering ~75% faster.",
+    url: "https://github.com/github/copilot-cli/releases" },
+];
+
+function TodaySection() {
+  return (
+    <section id="today" className="relative py-16 border-y border-border overflow-hidden bg-white">
+      <div className="absolute inset-0 pointer-events-none">
+        <motion.div
+          className="absolute top-0 left-0 h-[2px] grad-copilot-bg"
+          initial={{ width: "0%" }}
+          whileInView={{ width: "100%" }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
+        />
+        <div className="absolute -top-24 -right-24 w-[400px] h-[400px] rounded-full grad-copilot-bg opacity-10 blur-3xl" />
+      </div>
+      <div className="relative max-w-[1260px] mx-auto px-5">
+        <div className="flex items-end gap-5 flex-wrap mb-6">
+          <div className="flex items-center gap-2">
+            <span className="relative inline-flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-sponsors-emphasis opacity-70 animate-ping" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-sponsors-emphasis" />
+            </span>
+            <span className="mono text-[11px] uppercase tracking-[0.22em] text-sponsors-emphasis font-semibold">Breaking · today</span>
+          </div>
+          <div className="text-fg-subtle mono text-[11.5px]">APR 24, 2026 · edition 01</div>
+          <div className="ml-auto flex items-center gap-2 text-[12.5px] text-fg-muted">
+            <Clock size={12} /> refreshed per session
+          </div>
+        </div>
+        <h2 className="display text-[42px] leading-[1.05] tracking-tight text-fg max-w-3xl">
+          What Copilot shipped <span className="grad-copilot-anim">this week</span>.
+        </h2>
+        <p className="mt-3 text-[15px] text-fg-muted max-w-2xl">
+          Three drops in a single week — all fallout from a pricing + capacity rebalance that reshapes the individual tiers.
+        </p>
+
+        <div className="grid md:grid-cols-3 gap-4 mt-10">
+          {COPILOT_DROPS.map((d, i) => (
+            <motion.a key={i}
+              href={d.url} target="_blank" rel="noreferrer"
+              initial={{ opacity: 0, y: 26 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ delay: i * 0.09, duration: 0.45 }}
+              className="group pcard pcard-hover p-6 relative overflow-hidden">
+              <div className="absolute inset-y-0 left-0 w-[3px] grad-copilot-bg" />
+              <div className="flex items-center gap-2 mb-3">
+                <span className="pill pill-copilot">{d.date}</span>
+                <span className="pill pill-default">{d.tag}</span>
+                <ArrowUpRight size={12} className="ml-auto text-fg-subtle group-hover:text-copilot-deep transition" />
+              </div>
+              <div className="display text-[19px] text-fg leading-tight mb-2">{d.title}</div>
+              <div className="text-[13px] text-fg-muted leading-relaxed">{d.body}</div>
+            </motion.a>
+          ))}
+        </div>
+
+        <div className="mt-10 flex items-center gap-3 flex-wrap text-[12.5px] text-fg-muted">
+          <Sparkles size={12} className="text-attention-emphasis" />
+          <span>Every generation of this guide gets a fresh <b className="text-fg">Today</b> block — same-day context for what shipped.</span>
+          <a className="pretty ml-auto" href="#whatsnew">full changelog <ArrowRight size={10} className="inline"/></a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   DEEP · DATA PAYLOADS
+   ============================================================ */
+
+const COPILOT_CREDITS = [
+  { model: "GPT-5.4 / mini",   free: "limited",   pro: "0×",       proPlus: "0×",      biz: "0×",       ent: "0×",      note: "Unmetered on every paid tier." },
+  { model: "GPT-5.3-Codex",    free: "—",         pro: "1× (300/mo)", proPlus: "1× (1,500/mo)", biz: "1× + policy",  ent: "fair use",note: "Best for multi-file diffs." },
+  { model: "Claude Sonnet 4.6",free: "—",         pro: "1×",       proPlus: "1×",      biz: "1×",       ent: "fair use",note: "Daily driver for agent mode." },
+  { model: "Claude Opus 4.7",  free: "—",         pro: "7.5× (promo)", proPlus: "7.5×",  biz: "7.5×",     ent: "fair use",note: "April 2026 promo rate." },
+  { model: "Claude Opus 4.6",  free: "—",         pro: "10×",      proPlus: "10×",     biz: "10×",      ent: "fair use",note: "Flagship Anthropic." },
+  { model: "Claude Haiku 4.5", free: "limited",   pro: "0.33×",    proPlus: "0.33×",   biz: "0.33×",    ent: "fair use",note: "Cheap + fast. Tab backstop." },
+  { model: "Gemini 3.1 Pro",   free: "—",         pro: "1×",       proPlus: "1×",      biz: "1×",       ent: "fair use",note: "1M context · multimodal." },
+];
+
+const COPILOT_TOOLS = [
+  { name:"read_file",       purpose:"Read a file into context.",                       example:`{"path":"src/api/auth.ts","offset":0,"limit":400}` },
+  { name:"write_file",      purpose:"Create or overwrite a file.",                     example:`{"path":"src/lib/clock.ts","content":"export …"}` },
+  { name:"edit_file",       purpose:"Patch one region of a file (diff-based).",        example:`{"path":"src/auth.ts","old":"Date.now()","new":"clock.now()"}` },
+  { name:"repo_search",     purpose:"Semantic codebase search.",                       example:`{"query":"where do we validate webhook signatures"}` },
+  { name:"run_in_terminal", purpose:"Execute a shell command (gated by policy).",      example:`{"cmd":"pnpm test -- billing","cwd":"."}` },
+  { name:"github_mcp",      purpose:"Built-in GitHub MCP — issues, PRs, actions.",     example:`{"tool":"create_pr","args":{"title":"feat: csv export","draft":true}}` },
+  { name:"create_file",     purpose:"Create and open a new file in the editor.",       example:`{"path":"docs/CHANGELOG.md","template":"## Unreleased\\n"}` },
+  { name:"web_fetch",       purpose:"Retrieve URL content rendered to markdown.",      example:`{"url":"https://docs.stripe.com/…"}` },
+  { name:"mcp_tool",        purpose:"Invoke any configured MCP server tool.",          example:`{"server":"sentry","tool":"list_issues","args":{"env":"prod"}}` },
+];
+
+const COPILOT_CONTEXT_TACTICS = [
+  { Icon: Hash,      t:"Use #codebase sparingly",  body:"#codebase reads the semantic index. It's great but expensive — prefer #file: when you know the path.",
+    pro:"Ask 'which files?' first. Paste those with #file: to skip the index fan-out." },
+  { Icon: ListChecks,t:"Split work by plan",       body:"Agent runs drift over 15+ files. Break them into a plan of 3–5-file chunks.",
+    pro:"Tell Copilot to emit a plan in markdown first; you accept it; it executes." },
+  { Icon: GitBranch, t:"Checkpoint branches",      body:"Every agent run on its own branch; commit per step. A stuck turn is cheaper to reset than re-prompt.",
+    pro:"The git-hook plugin auto-branches on every agent start." },
+  { Icon: Clock,     t:"Retire the chat",           body:"Long chats degrade. After ~30 turns, summarize + /clear + start fresh with the summary in context.",
+    pro:"Store summaries as prompt files you can @ later." },
+  { Icon: Cloud,     t:"Assign to the coding agent", body:"Long, parallelizable work goes to @copilot on an issue. You keep your local loop fast.",
+    pro:"Include the acceptance criteria in the issue body — they become the agent's DoD." },
+  { Icon: Filter,    t:"Exclude noise from index",  body:".github/copilot-ignore.yml removes generated artifacts from chat + completions.",
+    pro:"Exclude locale JSON, giant SQL seeds, and vendor/ — they tank suggestion quality." },
+];
+
+const COPILOT_PROMPT_FILES = [
+  { file:"new-endpoint.prompt.md", when:"/new-endpoint", body:"Scaffolds a clean-architecture REST endpoint with tests." },
+  { file:"migrate-table.prompt.md",when:"/migrate-table",body:"Emits forward + down SQL migrations with guardrails." },
+  { file:"rfc.prompt.md",          when:"/rfc",          body:"Writes a 1-pager RFC with goals / non-goals / proposal / risks." },
+  { file:"incident-retro.prompt.md", when:"/incident-retro", body:"Turns an incident thread into a 5-whys retro doc." },
+  { file:"pr-summary.prompt.md",   when:"/pr-summary",   body:"Pulls the diff and writes a PR description in your org's template." },
+  { file:"oncall-summary.prompt.md", when:"/oncall-summary", body:"Rolls up the last 24h of alerts + resolutions for the standup." },
+];
+
+const COPILOT_CASE = [
+  { who:"me", t:"10:14", text:"add dark mode to the dashboard, design tokens only, no JS theme-switcher logic", tool:null },
+  { who:"ai", t:"10:14", text:"Reading tokens + Tailwind config.", tool:{ name:"repo_search", in:`{"query":"tailwind theme + css variables + dark mode"}`, out:"→ 6 hits · tailwind.config.ts · tokens.css · app.tsx" } },
+  { who:"ai", t:"10:15", text:"I'll add [data-theme=dark] tokens + keep Tailwind's `dark:` variant. 3 files + no JS changes. OK?", tool:null },
+  { who:"me", t:"10:15", text:"yes", tool:null },
+  { who:"ai", t:"10:17", text:"Edits applied.", tool:{ name:"edit_file", in:`{"path":"src/styles/tokens.css","old":":root {","new":":root { …\\n[data-theme=dark] { … }"}`, out:"→ 52 lines changed" } },
+  { who:"ai", t:"10:18", text:"Running visual regression.", tool:{ name:"run_in_terminal", in:`{"cmd":"pnpm test:visual"}`, out:"→ 58 passed · 0 failed · 6.2s" } },
+  { who:"ai", t:"10:19", text:"Opening PR via built-in GitHub MCP.", tool:{ name:"github_mcp", in:`{"tool":"create_pr","args":{"title":"feat(dashboard): dark mode tokens","draft":false}}`, out:"→ PR #739 opened" } },
+  { who:"me", t:"10:52", text:"Bugbot wants tailwind `contrast-more` utilities too. fix?", tool:null },
+  { who:"ai", t:"10:53", text:"Addressed in one commit. Regression passes. Ready to merge.", tool:null },
+  { who:"me", t:"10:55", text:"merged", tool:null },
+];
+
+const AWESOME_COPILOT_ITEMS = [
+  { name:"@copilot-chat cookbook",   url:"https://github.com/github/copilot-docs",         body:"Official recipes for chat + agent workflows." },
+  { name:"github/spec-kit",          url:"https://github.com/github/spec-kit",             body:"Spec-driven dev CLI for Copilot + any agent." },
+  { name:"awesome-copilot",          url:"https://github.com/github/awesome-copilot",      body:"Community hub — rules, prompts, agents, skills, MCPs, hooks." },
+  { name:"awesome-copilot-instructions", url:"https://github.com/topics/copilot-instructions", body:"Topic tag. Hundreds of starter rules." },
+  { name:"Copilot Arena extensions", url:"https://github.com/github/awesome-copilot/blob/main/docs/copilot-arena.md", body:"Third-party @handles browseable in one file." },
+  { name:"Spec Kit plan templates",  url:"https://github.com/github/spec-kit/tree/main/templates", body:"Reference templates for /specify /plan /tasks." },
+];
+
+const COPILOT_CREATORS = [
+  { name:"Burke Holland",  handle:"@burkeholland",     url:"https://x.com/burkeholland",       body:"MSFT Copilot DX. Lives on Copilot demos." },
+  { name:"Thomas Dohmke",  handle:"@ashtom",           url:"https://x.com/ashtom",             body:"GitHub CEO. Biggest-picture Copilot takes." },
+  { name:"Brigit Murtaugh",handle:"@bamurtaugh",       url:"https://x.com/bamurtaugh",         body:"VS Code program manager; agent-mode deep cuts." },
+  { name:"Pamela Fox",     handle:"@pamelafox",        url:"https://x.com/pamelafox",          body:"Python + Copilot demos worth studying." },
+  { name:"Codie Rice",     handle:"VS Code YouTube",   url:"https://www.youtube.com/@code",    body:"Official VS Code channel — agent-mode walk-throughs." },
+  { name:"GitHub Copilot channel", handle:"@GitHub",   url:"https://www.youtube.com/@GitHub",  body:"Release keynotes + ship-mode talks." },
+  { name:"Devs. with AI",   handle:"Visual Studio YT", url:"https://www.youtube.com/@visualstudio", body:"Visual Studio 2022 + Copilot deep dives." },
+  { name:"Scott Hanselman", handle:"@shanselman",      url:"https://x.com/shanselman",         body:"Opinionated Copilot workflow threads." },
+];
+
+const COPILOT_HOOKS = [
+  { event:"before_pr_open",     when:"Agent is about to open a PR on your behalf.",     use:"Tag reviewers, append context, block on missing tests." },
+  { event:"after_pr_open",      when:"PR has been opened.",                              use:"Post to Slack, mint a preview URL, trigger e2e." },
+  { event:"before_agent_run",   when:"Just before an agent turn begins.",                use:"Inject dynamic context — today's release, known issues." },
+  { event:"after_agent_run",    when:"Turn completed successfully.",                     use:"Record cost + duration for reporting." },
+  { event:"on_review_comment",  when:"A review comment lands on a Copilot PR.",          use:"Auto-re-run CI, ping author, or delegate fix." },
+  { event:"on_autofix_suggest", when:"Copilot Autofix proposes a patch for a CodeQL finding.", use:"Slack the security team for approval." },
+  { event:"on_tool_call",       when:"The agent calls any MCP tool.",                    use:"Audit log. Block disallowed tools org-wide." },
+];
+
+const COPILOT_ENTERPRISE = [
+  { Icon: KeySquare,  t:"SAML SSO + SCIM",     body:"Via Microsoft Entra, Okta, Google. Per-user audit + JIT deprovisioning." },
+  { Icon: ShieldCheck,t:"Knowledge bases",     body:"Ground chat answers in your private wiki, Confluence, Notion, internal docs. Enterprise-only." },
+  { Icon: ScrollText, t:"Audit log streaming", body:"Every Copilot event → Splunk / Azure Monitor / Datadog. Immutable retention." },
+  { Icon: Gavel,      t:"Content exclusions",  body:"Block OSS matches in completions + chat, reducing IP exposure." },
+  { Icon: BrainCircuit,t:"Custom models",      body:"Fine-tune a frontier model on your private code for even better completions." },
+  { Icon: Globe,      t:"Data residency",      body:"Pin data to US / EU Azure regions on Enterprise contracts." },
+  { Icon: Network,    t:"Private MCP endpoints",body:"Route org-wide MCPs over private networking. No public internet egress." },
+  { Icon: Shield,     t:"IP indemnity",        body:"GitHub indemnifies you for Copilot suggestions when content exclusions are on." },
+];
+
+/* ============================================================
+   28. TOKEN & CREDIT DISCIPLINE
+   ============================================================ */
+function TokenSection() {
+  return (
+    <section id="tokens" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="28" eyebrow="Pay less · ship more" title="Premium-request discipline."
+          sub="Copilot's 2026 billing is two-bucket: unlimited completions + slow chat, and a capped pool of 'premium requests' for fast frontier-model calls. This is how to stretch the pool." />
+
+        <div className="grid lg:grid-cols-12 gap-5 mt-10">
+          <div className="lg:col-span-8">
+            <div className="pcard overflow-hidden">
+              <div className="flex items-center gap-2 px-5 py-3 bg-white border-b border-border">
+                <Cpu size={14} className="text-done-emphasis"/>
+                <span className="mono text-[12.5px] font-semibold">premium-request multipliers · April 2026</span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-[12.5px]">
+                  <thead className="bg-canvas-subtle text-fg-muted">
+                    <tr>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Model</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Free</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Pro</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Pro+</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Business</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Enterprise</th>
+                      <th className="text-left px-4 py-2 font-semibold uppercase tracking-wider text-[10.5px]">Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {COPILOT_CREDITS.map((r, i) => (
+                      <tr key={i} className={i%2===0?"bg-white":"bg-canvas-subtle/40"}>
+                        <td className="px-4 py-2.5 mono text-copilot-deep font-semibold">{r.model}</td>
+                        <td className="px-4 py-2.5 text-fg-muted">{r.free}</td>
+                        <td className="px-4 py-2.5 text-fg-muted">{r.pro}</td>
+                        <td className="px-4 py-2.5 text-fg-muted">{r.proPlus}</td>
+                        <td className="px-4 py-2.5 text-fg-muted">{r.biz}</td>
+                        <td className="px-4 py-2.5 text-fg-muted">{r.ent}</td>
+                        <td className="px-4 py-2.5 text-fg-subtle text-[11px]">{r.note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="mt-3 text-[11.5px] text-fg-muted flex items-center gap-2">
+              <Info size={11}/> Multipliers move. docs.github.com/copilot/billing is the source of truth.
+            </div>
+          </div>
+
+          <div className="lg:col-span-4">
+            <div className="pcard p-5">
+              <div className="flex items-center gap-2 mb-3 pb-2 border-b border-border-subtle">
+                <Coins size={14} className="text-attention-emphasis"/>
+                <div className="display text-lg">How the pool drains</div>
+              </div>
+              <ol className="space-y-3 text-[12.5px]">
+                <li className="flex gap-3">
+                  <div className="mono text-copilot-deep w-5">1</div>
+                  <div><b>One agent turn</b> on Sonnet 4.6 = 1 request. Opus 4.7 = 7.5 (promo) or 10. 0× models don't drain.</div>
+                </li>
+                <li className="flex gap-3">
+                  <div className="mono text-copilot-deep w-5">2</div>
+                  <div><b>Tab + /slash</b> on GPT-5.4-mini is effectively unmetered on paid tiers.</div>
+                </li>
+                <li className="flex gap-3">
+                  <div className="mono text-copilot-deep w-5">3</div>
+                  <div><b>Coding agent</b> (cloud) runs on premium models; its turns drain at their published rate.</div>
+                </li>
+                <li className="flex gap-3">
+                  <div className="mono text-copilot-deep w-5">4</div>
+                  <div>When empty, Copilot <b>falls back to 0× models</b> unless your admin enables overage billing.</div>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+          {COPILOT_CONTEXT_TACTICS.map((t, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ delay: i * 0.06 }}
+              className="pcard pcard-hover p-5">
+              <div className="w-10 h-10 rounded-xl bg-canvas-subtle border border-border flex items-center justify-center mb-3">
+                <t.Icon size={16} className="text-copilot-deep"/>
+              </div>
+              <div className="display text-[15px] text-fg mb-1.5">{t.t}</div>
+              <div className="text-[12.5px] text-fg-muted leading-relaxed mb-3">{t.body}</div>
+              <div className="text-[11.5px] text-copilot-deep italic border-t border-border-subtle pt-2">
+                <Lightbulb size={10} className="inline mr-1 mb-0.5"/> {t.pro}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   29. AGENT TOOLS · WHAT COPILOT CALLS
+   ============================================================ */
+function ToolsSection() {
+  const [i, setI] = useState(0);
+  const t = COPILOT_TOOLS[i];
+  return (
+    <section id="tools" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="29" eyebrow="Under the hood" title="The tools Copilot's agent calls."
+          sub="A visible catalog of the tools agent mode, coding agent, and Copilot CLI use every turn. Learn the names — your prompts get faster and cheaper when you steer the picker directly." />
+
+        <div className="grid lg:grid-cols-12 gap-5 mt-10">
+          <div className="lg:col-span-4 space-y-1">
+            {COPILOT_TOOLS.map((x, idx) => (
+              <button key={idx} onClick={() => setI(idx)}
+                className={"w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-md border transition " +
+                  (i === idx ? "bg-white border-copilot-purple shadow-code" : "border-transparent hover:bg-white hover:border-border")}>
+                <Wrench size={13} className="text-copilot-deep shrink-0"/>
+                <span className="mono text-[12.5px] text-fg flex-1">{x.name}</span>
+              </button>
+            ))}
+          </div>
+          <div className="lg:col-span-8">
+            <AnimatePresence mode="wait">
+              <motion.div key={t.name}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="pcard p-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-11 h-11 rounded-xl grad-copilot-bg flex items-center justify-center">
+                    <Wrench size={16} className="text-white"/>
+                  </div>
+                  <div>
+                    <div className="mono text-[16px] font-semibold">{t.name}</div>
+                    <div className="text-[12.5px] text-fg-muted">{t.purpose}</div>
+                  </div>
+                </div>
+                <Blob title="tool_use payload" icon={<Braces size={12}/>} lines={[
+                  `<span class="tok-y">"name"</span>: <span class="tok-s">"${t.name}"</span>,`,
+                  `<span class="tok-y">"input"</span>: ${t.example}`,
+                ]}/>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   30. HOOKS · ON EVERY AGENT EVENT
+   ============================================================ */
+function HooksSection() {
+  return (
+    <section id="hooks" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="30" eyebrow="Extend every event" title="Copilot hooks: programmable lifecycle."
+          sub="Hooks in .github/copilot/hooks.yml run shell scripts on agent events — pre-PR, post-run, on-tool-call. Use them for governance, cost reporting, and org-wide automation." />
+        <div className="grid lg:grid-cols-12 gap-5 mt-10">
+          <div className="lg:col-span-6">
+            <Blob title=".github/copilot/hooks.yml" icon={<Cog size={12}/>} lines={[
+              '<span class="tok-y">version:</span> 1',
+              '<span class="tok-y">hooks:</span>',
+              '  <span class="tok-y">before_pr_open:</span>',
+              '    - <span class="tok-y">run:</span> <span class="tok-s">"scripts/attach-context.sh"</span>',
+              '    - <span class="tok-y">run:</span> <span class="tok-s">"scripts/require-tests.sh"</span>',
+              '      <span class="tok-y">blocking:</span> <span class="tok-k">true</span>',
+              '  <span class="tok-y">after_pr_open:</span>',
+              '    - <span class="tok-y">run:</span> <span class="tok-s">"scripts/slack.sh ${pr.url}"</span>',
+              '  <span class="tok-y">on_tool_call:</span>',
+              '    - <span class="tok-y">match:</span> <span class="tok-s">"run_in_terminal"</span>',
+              '      <span class="tok-y">run:</span> <span class="tok-s">"scripts/audit.sh ${args}"</span>',
+              '  <span class="tok-y">on_autofix_suggest:</span>',
+              '    - <span class="tok-y">run:</span> <span class="tok-s">"scripts/ping-security.sh ${finding.rule}"</span>',
+            ]} />
+          </div>
+          <div className="lg:col-span-6">
+            <div className="pcard overflow-hidden">
+              <div className="px-5 py-3 bg-white border-b border-border flex items-center gap-3">
+                <Workflow size={14} className="text-done-emphasis"/>
+                <span className="mono text-[12.5px] font-semibold">hook events</span>
+              </div>
+              <div className="divide-y divide-border-subtle">
+                {COPILOT_HOOKS.map((h, i) => (
+                  <motion.div key={i}
+                    initial={{ opacity: 0, x: -10 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.04 }}
+                    className="px-5 py-3">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <Zap size={11} className="text-attention-emphasis"/>
+                      <span className="mono text-[12.5px] font-semibold text-copilot-deep">{h.event}</span>
+                    </div>
+                    <div className="text-[12px] text-fg-muted">{h.when}</div>
+                    <div className="text-[11.5px] text-fg-subtle mt-0.5 italic">{h.use}</div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   31. PROMPT FILES · THE REUSABLE PACK
+   ============================================================ */
+function PromptFilesSection() {
+  return (
+    <section id="prompt-files" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="31" eyebrow="Your team's macros" title="Six prompt files to ship today."
+          sub="Drop into .github/prompts/ and the /slug is available in chat. Team consistency without 20-minute onboarding meetings." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-10">
+          {COPILOT_PROMPT_FILES.map((p, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.05 }}
+              className="pcard pcard-hover p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <Command size={13} className="text-copilot-deep"/>
+                <span className="mono text-[13px] font-semibold">{p.file}</span>
+              </div>
+              <div className="text-[12px] text-fg-muted mb-2">triggered by <span className="mono text-copilot-deep">{p.when}</span></div>
+              <div className="text-[12.5px] text-fg leading-relaxed">{p.body}</div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   32. DEEP CASE STUDY · DARK MODE, FULL TRANSCRIPT
+   ============================================================ */
+function DeepCaseSection() {
+  const [page, setPage] = useState(0);
+  const PAGE = 4;
+  const pages = Math.ceil(COPILOT_CASE.length / PAGE);
+  const slice = COPILOT_CASE.slice(page * PAGE, (page + 1) * PAGE);
+  return (
+    <section id="case-deep" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="32" eyebrow="Deep case study" title="Dark-mode rollout, shown at the tool level."
+          sub="41 minutes, 10 turns, 4 tool calls — dark mode tokens added across a dashboard without touching a line of JavaScript. Full transcript with tool_use visible." />
+
+        <div className="pcard mt-10 overflow-hidden">
+          <div className="px-5 py-3 bg-white border-b border-border flex items-center gap-3">
+            <PlayCircle size={14} className="text-success-emphasis"/>
+            <span className="mono text-[13px] font-semibold">#739 · dark-mode tokens</span>
+            <Pill tone="pill-merged" className="ml-auto"><Check size={10}/> merged · 41m</Pill>
+          </div>
+          <AnimatePresence mode="wait">
+            <motion.div key={page}
+              initial={{ opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -16 }}
+              transition={{ duration: 0.2 }}
+              className="divide-y divide-border-subtle">
+              {slice.map((t, i) => (
+                <div key={i} className={"flex items-start gap-3 px-5 py-4 " + (t.who==="ai" ? "bg-[#FDFAFF]" : "")}>
+                  {t.who==="me"
+                    ? <div className="avatar shrink-0">EC</div>
+                    : <div className="avatar-copilot shrink-0"><CopilotMark size={16}/></div>}
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <span className="text-[12px] font-semibold">{t.who==="me"?"engineering_core":"copilot"}</span>
+                      <span className="text-[11px] text-fg-muted">{t.t}</span>
+                    </div>
+                    <div className="text-[13px] text-fg leading-relaxed">{t.text}</div>
+                    {t.tool && (
+                      <div className="mt-2.5 border border-border-subtle rounded-md overflow-hidden bg-canvas-subtle">
+                        <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border-subtle bg-white">
+                          <Wrench size={11} className="text-copilot-deep"/>
+                          <span className="mono text-[11.5px] text-copilot-deep font-semibold">{t.tool.name}</span>
+                        </div>
+                        <div className="px-3 py-2 text-[11.5px] mono text-fg-muted">
+                          <div><span className="text-fg-subtle">in:</span> {t.tool.in}</div>
+                          <div><span className="text-fg-subtle">out:</span> <span className="text-success-emphasis">{t.tool.out}</span></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+          <div className="px-5 py-3 bg-canvas-subtle border-t border-border flex items-center gap-3">
+            <button className="btn text-[12px]" onClick={() => setPage(p => Math.max(0, p-1))} disabled={page===0}>
+              <ArrowLeft size={12}/> prev
+            </button>
+            <div className="mono text-[11.5px] text-fg-muted">page {page+1} / {pages}</div>
+            <button className="btn text-[12px] ml-auto" onClick={() => setPage(p => Math.min(pages-1, p+1))} disabled={page===pages-1}>
+              next <ArrowRight size={12}/>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-4 gap-3 mt-6">
+          {[
+            { l:"total turns", v:"10" },
+            { l:"tool calls", v:"3" },
+            { l:"files touched", v:"5" },
+            { l:"premium requests", v:"~4" },
+          ].map((m, i) => (
+            <div key={i} className="pcard p-4 text-center">
+              <div className="text-[10.5px] text-fg-muted uppercase tracking-wider mb-1">{m.l}</div>
+              <div className="display text-2xl grad-copilot">{m.v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   33. ENTERPRISE · GOVERNANCE DEEP
+   ============================================================ */
+function EnterpriseDeepSection() {
+  return (
+    <section id="enterprise-deep" className="py-24">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="33" eyebrow="For IT & security" title="Everything procurement needs."
+          sub="Copilot Business and Enterprise are the same Copilot plus the controls that satisfy your compliance team. Here's the slide deck in web form." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+          {COPILOT_ENTERPRISE.map((c, i) => (
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ delay: i * 0.05 }}
+              className="pcard pcard-hover p-5">
+              <div className="w-10 h-10 rounded-xl grad-copilot-bg flex items-center justify-center mb-3">
+                <c.Icon size={16} className="text-white"/>
+              </div>
+              <div className="display text-[15px] mb-1.5">{c.t}</div>
+              <div className="text-[12.5px] text-fg-muted leading-relaxed">{c.body}</div>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-4 mt-8">
+          {[
+            { head:"Data protection",   body:"AES-256 at rest. TLS 1.3 in transit. Repos never used for model training on Business+." },
+            { head:"Compliance",        body:"SOC 2 Type II · ISO 27001 · FedRAMP Moderate · HIPAA BAA available on Enterprise contracts." },
+            { head:"Deployment options",body:"Cloud, single-tenant, and air-gapped (GHE Server) deployment paths for regulated industries." },
+          ].map((x, i) => (
+            <div key={i} className="pcard p-5">
+              <div className="flex items-center gap-2 mb-2">
+                <ShieldCheck size={13} className="text-success-emphasis"/>
+                <div className="display text-[15px]">{x.head}</div>
+              </div>
+              <div className="text-[12.5px] text-fg-muted leading-relaxed">{x.body}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   34. COMMUNITY & HEROES
+   ============================================================ */
+function HeroesSection() {
+  const groups = [
+    { title:"Docs & product", Icon: BookOpen, items: [
+      ["GitHub Copilot docs","https://docs.github.com/en/copilot","The canonical reference."],
+      ["Copilot Chat cookbook","https://github.com/github/copilot-docs","Official recipes."],
+      ["Copilot CLI docs","https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started","Shell-native agent."],
+      ["Coding agent docs","https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent","@copilot on issues."],
+      ["Copilot changelog","https://github.blog/changelog/label/copilot/","Ship cadence."],
+      ["Copilot supported models","https://docs.github.com/en/copilot/reference/ai-models/supported-models","Current + multipliers."],
+    ]},
+    { title:"Community hubs", Icon: Users, items: [
+      ["github.com/github/awesome-copilot","https://github.com/github/awesome-copilot","The community hub."],
+      ["github.com/github/spec-kit","https://github.com/github/spec-kit","Spec-driven agent workflows."],
+      ["r/GithubCopilot","https://www.reddit.com/r/GithubCopilot/","Daily tips + gripes."],
+      ["GitHub Community discussions","https://github.com/orgs/community/discussions","Official Q&A."],
+      ["Copilot Arena extensions index","https://github.com/github/awesome-copilot/blob/main/docs/copilot-arena.md","All @handles."],
+      ["topics/copilot-instructions","https://github.com/topics/copilot-instructions","Hundreds of starter rules."],
+      ["topics/copilot-skills","https://github.com/topics/copilot-skill","Multi-file skills."],
+      ["topics/copilot-agent","https://github.com/topics/copilot-agent","Custom agents."],
+    ]},
+    { title:"Creators worth following", Icon: Star, items: COPILOT_CREATORS.map(c => [`${c.name} — ${c.handle}`, c.url, c.body])},
+    { title:"Awesome-copilot deep cuts", Icon: Library, items: AWESOME_COPILOT_ITEMS.map(a => [a.name, a.url, a.body])},
+  ];
+  return (
+    <section id="community" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="34" eyebrow="Community & Heroes" title="Where the real learning lives."
+          sub="Curated — official docs, the awesome-copilot hub, the creators whose threads are worth following, and the YouTube channels to add to your queue." />
+        <div className="grid md:grid-cols-2 gap-5 mt-10">
+          {groups.map((g, gi) => (
+            <motion.div key={gi}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ delay: gi * 0.08 }}
+              className="pcard p-6">
+              <div className="flex items-center gap-2 mb-4 pb-3 border-b border-border">
+                <div className="w-9 h-9 rounded-lg bg-canvas-subtle border border-border flex items-center justify-center">
+                  <g.Icon size={15} className="text-copilot-deep"/>
+                </div>
+                <div className="display text-[18px]">{g.title}</div>
+                <span className="pill pill-default ml-auto">{g.items.length}</span>
+              </div>
+              <ul className="space-y-3">
+                {g.items.map(([label, url, body], i) => (
+                  <li key={i} className="group">
+                    <a className="flex items-start gap-2 hover:bg-canvas-subtle -mx-2 px-2 py-1.5 rounded-md transition" href={url} target="_blank" rel="noreferrer">
+                      <ArrowUpRight size={12} className="text-fg-subtle mt-1 group-hover:text-copilot-deep"/>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-[13px] font-semibold text-fg group-hover:text-copilot-deep">{label}</div>
+                        <div className="text-[11.5px] text-fg-muted leading-relaxed">{body}</div>
+                      </div>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   27. RESOURCES
+   ============================================================ */
+function ResourcesSection() {
+  const groups = [
+    { title: "Docs", items: [
+      ["GitHub Copilot docs", "https://docs.github.com/en/copilot"],
+      ["Copilot Chat cookbook", "https://github.com/github/copilot-docs"],
+      ["Copilot CLI docs", "https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started"],
+      ["Coding agent docs", "https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent"],
+    ] },
+    { title: "Community", items: [
+      ["awesome-copilot", "https://github.com/github/awesome-copilot"],
+      ["GitHub Community discussions", "https://github.com/orgs/community/discussions"],
+      ["The GitHub Blog — Copilot tag", "https://github.blog/tag/github-copilot/"],
+      ["Spec Kit repo", "https://github.com/github/spec-kit"],
+    ] },
+    { title: "Watch", items: [
+      ["GitHub Universe talks", "https://githubuniverse.com/"],
+      ["ChatGPT vs Copilot deep dives (YouTube)", "https://www.youtube.com/@GitHub"],
+      ["Ship mode — weekly changelog", "https://github.blog/changelog/label/copilot/"],
+      ["Copilot YouTube playlist", "https://www.youtube.com/@GitHub/playlists"],
+    ] },
+    { title: "Keyboard", items: KEYBINDS.map(k => [`${k.k} — ${k.does}`, null]) },
+  ];
+  return (
+    <section id="resources" className="py-24 bg-canvas-subtle border-y border-border">
+      <div className="max-w-[1260px] mx-auto px-5">
+        <SectionHeader num="27" eyebrow="Resources & further reading" title="Go deep from here."
+          sub="The canonical docs, the community, and — because muscle memory matters — every keybinding you'll use daily." />
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mt-10">
+          {groups.map((g, i) => (
+            <div key={i} className="pcard p-5">
+              <div className="display text-lg text-fg mb-3 pb-2 border-b border-border-subtle flex items-center gap-2">
+                {g.title === "Docs" && <BookOpen size={14} />}
+                {g.title === "Community" && <Users size={14} />}
+                {g.title === "Watch" && <Play size={14} />}
+                {g.title === "Keyboard" && <Keyboard size={14} />}
+                {g.title}
+              </div>
+              <ul className="space-y-2 text-[12.5px]">
+                {g.items.map(([label, url], j) => (
+                  <li key={j}>
+                    {url ? (
+                      <a className="pretty" href={url} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={10} className="inline" /></a>
+                    ) : (
+                      <div className="text-fg">
+                        <span className="kbd mr-2">{label.split(" — ")[0]}</span>
+                        <span className="text-fg-muted">{label.split(" — ")[1]}</span>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="pcard mt-10 p-8 text-center shadow-primer relative overflow-hidden">
+          <div className="absolute inset-0 opacity-10 grad-copilot-bg" />
+          <div className="relative">
+            <CopilotMark size={44} className="mx-auto mb-4" />
+            <div className="display text-3xl mb-2 grad-copilot">You're caught up.</div>
+            <div className="text-[14px] text-fg-muted max-w-xl mx-auto mb-5">
+              Now pick one surface you don't use yet and try it for a week. The muscle memory for great Copilot use is built by using more than one shape of it — not by reading more about it.
+            </div>
+            <a className="btn-primary btn" href="#what"><ArrowLeft size={14} /> Back to the top</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   APP
+   ============================================================ */
+function App() {
+  useReveal();
+  const [activeId, setActiveId] = useState("what");
+
+  useEffect(() => {
+    const sections = NAV.map(([id]) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) setActiveId(e.target.id);
+      });
+    }, { rootMargin: "-40% 0px -50% 0px", threshold: 0 });
+    sections.forEach(s => io.observe(s));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-canvas text-fg">
+      <Nav activeId={activeId} />
+      <Hero />
+      <TodaySection />
+
+      <Divider label="Field guide · begins" />
+      <WhatSection />
+      <EcosystemSection />
+      <PlansSection />
+      <ModelsSection />
+
+      <Divider label="How you talk to it" />
+      <ChatModesSection />
+      <AgentLoopSection />
+      <SlashCommandsSection />
+      <ParticipantsSection />
+      <VariablesSection />
+
+      <Divider label="How you shape it" />
+      <InstructionsSection />
+      <PromptsSection />
+      <AgentsSection />
+      <SkillsSection />
+      <MCPSection />
+
+      <Divider label="Beyond the editor" />
+      <CliSection />
+      <CloudAgentSection />
+      <ReviewSection />
+      <AutofixSection />
+
+      <Divider label="Ecosystem & process" />
+      <SpecKitSection />
+      <ExtensionsSection />
+      <SparkSection />
+      <AwesomeSection />
+      <EnterpriseSection />
+
+      <Divider label="Keeping up & wrap-up" />
+      <WhatsNewSection />
+      <RolesSection />
+      <CaseStudySection />
+
+      <Divider label="Power user · deep dives" />
+      <TokenSection />
+      <ToolsSection />
+      <HooksSection />
+      <PromptFilesSection />
+      <DeepCaseSection />
+      <EnterpriseDeepSection />
+      <HeroesSection />
+
+      <ResourcesSection />
+
+      <footer className="py-12 border-t border-border bg-white">
+        <div className="max-w-[1260px] mx-auto px-5 flex items-center gap-3 flex-wrap text-[12.5px] text-fg-muted">
+          <GithubMark size={18} className="text-fg" />
+          <span>GitHub Copilot field guide</span>
+          <span className="text-fg-subtle">·</span>
+          <span>engineering_core @ taazaa.com</span>
+          <span className="text-fg-subtle">·</span>
+          <span>April 2026</span>
+          <span className="ml-auto flex items-center gap-2"><CopilotMark size={14} /> built with Copilot, about Copilot</span>
+        </div>
+      </footer>
+
+      <MiniChat activeId={activeId} />
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
